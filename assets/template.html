@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Wrapped</title>
+<link rel="icon" href="__AIS_LOGO_DARK__">
+<!-- Fonts are inlined at build time (assets/fonts, SIL OFL 1.1). Google Fonts is the fallback when the template is opened unbuilt. -->
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url(__FONT_BRICOLAGE_LATIN_EXT__) format("woff2"),url(https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y996as8bTXq_nANBjzKo3IeZx8z6up5L-aNGe6N.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url(__FONT_BRICOLAGE_LATIN__) format("woff2"),url(https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y996as8bTXq_nANBjzKo3IeZx8z6up5L-iNGQ.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(__FONT_MONO_LATIN_EXT__) format("woff2"),url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(__FONT_MONO_LATIN__) format("woff2"),url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
+<style>
+:root{
+  --cream:#F3EEE3; --ink:#161412; --orange:#E2653A; --lime:#C8F43A; --violet:#6C4BFF; --pink:#FF7AB8;
+  --sky:#55C6F5; --sun:#FFC53D; --forest:#0F3B2D; --mint:#A3F0C4; --night:#1A1240; --blue:#37BDF8;
+  --display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0b0a;color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center;transition:background .8s ease}
+#backdrop{position:fixed;inset:-10%;filter:blur(80px) saturate(1.2);opacity:.55;transition:background .8s ease;z-index:0}
+.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* chrome */
+.bars{position:absolute;top:2.6cqw;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:50}
+.bar{flex:1;height:.8cqw;min-height:3px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:9px}
+.chrome{position:absolute;top:5.2cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:50;font:700 3.1cqw/1 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+/* the slide's section label lives here, and swaps in with each slide */
+#brandline{display:block;overflow:clip;padding-bottom:.3em;margin-bottom:-.3em;max-width:70cqw;white-space:nowrap;text-overflow:ellipsis}
+#brandline span{display:inline-block}
+#brandline.swap span{animation:labelIn .6s cubic-bezier(.16,1,.3,1) .15s both}
+@keyframes labelIn{from{transform:translateY(120%)}to{transform:none}}
+.chrome .btns{display:flex;gap:3.6cqw}
+.chrome button{all:unset;cursor:pointer;position:relative;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.18)}
+.chrome button::after,.swatches button::after{content:"";position:absolute;inset:-1.8cqw;border-radius:50%} /* ~44px hit area on a phone */
+.swatches button::after{inset:-2cqw}
+.chrome button[hidden]{display:none}
+.chrome button svg{width:4.2cqw;height:4.2cqw;fill:currentColor}
+.tapzone{position:absolute;top:14cqw;bottom:0;z-index:30}
+.tapzone.prev{left:0;width:30%}.tapzone.next{right:0;width:70%}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+.nav:hover{background:rgba(255,255,255,.2)}
+@media (max-width:900px){.nav{display:none}}
+/* slides */
+.slide{position:absolute;inset:0;padding:17cqw 8cqw 9cqw;display:flex;flex-direction:column;overflow:clip;visibility:hidden;pointer-events:none}
+/* Slide change: the next slide's colour floods in as a circle from wherever you tapped,
+   while the old one sinks back underneath it. */
+.slide.active{visibility:visible;pointer-events:auto;z-index:2;animation:wipe .8s cubic-bezier(.76,0,.24,1) both}
+.slide.leaving{visibility:visible;z-index:1}
+.slide.leaving > *{animation:recede .8s cubic-bezier(.76,0,.24,1) both}
+@keyframes wipe{from{clip-path:circle(0% at var(--ox,100%) var(--oy,50%))}to{clip-path:circle(150% at var(--ox,100%) var(--oy,50%))}}
+@keyframes recede{to{transform:scale(.88);filter:brightness(.7)}}
+/* Impact cue: a light burst from the number that just landed, and the whole stage takes the hit. */
+.flash{position:absolute;inset:0;z-index:44;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,255,255,.95),rgba(255,255,255,.35) 35%,transparent 70%);mix-blend-mode:soft-light}
+.flash.go{animation:flash .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.stage.punch{animation:punch .45s cubic-bezier(.16,1,.3,1)}
+@keyframes punch{0%{transform:scale(1.035)}100%{transform:none}}
+/* Headlines arrive word by word, each rising out of its own line */
+.words .w{display:inline-block;overflow:clip;vertical-align:top;padding:0 .06em .16em;margin:0 -.06em -.16em}
+.words .w > span{display:inline-block;transform:translateY(115%);transform-origin:0 100%}
+:is(.active,.leaving) .words .w > span{animation:wordUp .85s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0s) + var(--i,0) * 55ms)}
+@keyframes wordUp{from{transform:translateY(115%) rotate(7deg)}to{transform:none}}
+/* The one number: lands out of a blur, oversized, then settles */
+.slam{opacity:0;transform-origin:0 70%}
+:is(.active,.leaving) .slam{animation:slam .95s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes slam{0%{opacity:0;transform:scale(1.9);filter:blur(2.5cqw)}35%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+/* Decorations spin into place as the slide opens, then drift */
+.sin{width:100%;height:100%}
+:is(.active,.leaving) .sin{animation:shapeIn 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--sd,.1s)}
+@keyframes shapeIn{from{transform:scale(0) rotate(-110deg)}to{transform:none}}
+/* teasers */
+.slot{font-weight:800;font-size:15cqw;line-height:1;letter-spacing:-.04em;font-variation-settings:"wdth" 78;height:1.1em;overflow:clip;white-space:nowrap}
+.slot span{display:inline-block}
+.slot span.roll{animation:roll .16s cubic-bezier(.2,.9,.2,1) both}
+.slot span.land{animation:land .7s cubic-bezier(.3,1.6,.4,1) both}
+@keyframes roll{from{transform:translateY(-70%);opacity:.2;filter:blur(1cqw)}to{transform:none;opacity:1;filter:none}}
+@keyframes land{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.decode{display:flex;gap:2.6cqw;justify-content:center}
+.decode b{width:17cqw;height:21cqw;border-radius:3.6cqw;display:grid;place-items:center;font-weight:800;font-size:13cqw;line-height:1;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.decode b.lock{background:#FF7AB8;color:#1A1240;animation:pop .45s cubic-bezier(.3,1.6,.4,1) both}
+.slide .shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.slide .content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+.a{opacity:0}
+:is(.active,.leaving) .a{animation:rise .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+:is(.active,.leaving) .pop{animation:pop .7s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d,0s)}
+:is(.active,.leaving) .slideL{animation:slideL .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+:is(.active,.leaving) .fade{animation:fadein 1.2s ease both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(7cqw)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-30cqw)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx,3cqw),var(--dy,-4cqw)) rotate(var(--rot,20deg))}100%{transform:translate(0,0) rotate(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.shape{position:absolute;animation:drift var(--t,14s) ease-in-out infinite}
+.shape .blink{animation:blink 1.1s steps(1) infinite}
+.kicker{font:700 3.1cqw/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85;color:var(--mute,inherit)}
+.h1{font-weight:800;font-size:12cqw;line-height:.92;letter-spacing:-.035em;font-variation-settings:"wdth" 82}
+.h2{font-weight:800;font-size:8.6cqw;line-height:.98;letter-spacing:-.03em;font-variation-settings:"wdth" 85}
+.h3{font-weight:700;font-size:6cqw;line-height:1.05;letter-spacing:-.02em}
+.big{font-weight:800;font-size:25cqw;line-height:.85;letter-spacing:-.035em;font-variation-settings:"wdth" 75;font-variant-numeric:tabular-nums}
+.body{font-weight:500;font-size:4.5cqw;line-height:1.35}
+.small{font:500 3.1cqw/1.35 var(--mono);opacity:.85;color:var(--mute,inherit)}
+.spacer{flex:1}
+.mt1{margin-top:2cqw}.mt2{margin-top:4cqw}.mt3{margin-top:7cqw}
+.hl{background:currentColor;padding:0 1.4cqw;border-radius:1.4cqw}
+.hl span{filter:invert(1)}
+/* lists */
+.rank{display:flex;flex-direction:column;gap:2.6cqw}
+.row{display:flex;align-items:center;gap:3.4cqw}
+.row .n{font-weight:800;font-size:7cqw;width:8cqw;font-variant-numeric:tabular-nums}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:800;font-size:5.6cqw;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.row .t small{font:500 3.1cqw/1.3 var(--mono);opacity:.85;color:var(--mute,inherit)}
+.hero1{display:flex;align-items:center;gap:4cqw;padding:4cqw;border-radius:5cqw;margin-bottom:3cqw}
+.hero1 .disc{width:24cqw;height:24cqw;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:12cqw}
+.barrow{display:grid;grid-template-columns:30cqw 1fr 12cqw;align-items:center;gap:2.6cqw}.barrow .val{font:700 3.2cqw/1 var(--mono);text-align:right}
+.barrow .lab{font-weight:700;font-size:4.2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .track{height:7cqw;border-radius:2cqw;position:relative}
+.barrow .fill{display:block;height:100%;border-radius:2cqw;width:0;transition:width 1.3s cubic-bezier(.2,.9,.2,1)}
+/* terminal */
+.term{border-radius:4cqw;overflow:hidden;background:#0b0a09;color:#EDE8DC;box-shadow:0 3cqw 0 rgba(0,0,0,.25)}
+.term .top{display:flex;gap:1.6cqw;padding:3cqw;background:#24201c}
+.term .top i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#ff5f57}.term .top i:nth-child(2){background:#febc2e}.term .top i:nth-child(3){background:#28c840}
+.term pre{font:500 4.4cqw/1.45 var(--mono);padding:5cqw;white-space:pre-wrap;word-break:break-word;min-height:30cqw}
+.term .cur{display:inline-block;width:2.4cqw;height:5cqw;background:var(--orange);vertical-align:-.8cqw;animation:blink 1s steps(1) infinite}
+/* heatmap */
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw 3.4cqw}.mon .mn{font:700 2.7cqw/1 var(--mono);text-transform:uppercase;margin-bottom:1.2cqw}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw}.cal i{aspect-ratio:1;border-radius:.6cqw;opacity:0}:is(.active,.leaving) .cal i{animation:pop .45s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:.45cqw;width:100%;aspect-ratio:53/7.6}
+.heat i{border-radius:.5cqw;opacity:0;transform:scale(.2)}
+:is(.active,.leaving) .heat i{animation:pop .5s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+/* quiz */
+.opts{display:flex;flex-direction:column;gap:3cqw}
+.opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4.6cqw 5cqw;border-radius:99cqw;font-weight:800;font-size:6.6cqw;border:.6cqw solid currentColor;transition:transform .2s, background .3s, color .3s;position:relative;z-index:35}
+.opt:hover{transform:scale(1.02)}
+.opt.right{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.opt.wrong{filter:opacity(.4)} /* filter, because the entrance animation holds opacity at 1 */
+@keyframes shake{25%{transform:translateX(-2cqw)}75%{transform:translateX(2cqw)}}
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.tile{border-radius:4.5cqw;padding:4cqw;display:flex;flex-direction:column;gap:1cqw;min-height:30cqw}
+.tile b{font-weight:800;font-size:10cqw;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tile span{font-weight:600;font-size:3.4cqw;line-height:1.2}
+.tile em{font:500 2.9cqw/1.3 var(--mono);font-style:normal;opacity:.85;margin-top:auto}
+/* personality */
+.code{display:flex;gap:2.4cqw}
+.code div{flex:1;border-radius:3.6cqw;padding:3cqw 2cqw;text-align:center;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.code b{display:block;font-weight:800;font-size:11cqw;line-height:1}
+.code small{display:block;font:700 2.7cqw/1.2 var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-top:1cqw}
+.aura{position:absolute;inset:-20%;filter:blur(14cqw);opacity:.95}
+.aura i{position:absolute;border-radius:50%;animation:drift 9s ease-in-out infinite}
+/* summary */
+.cardimg{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw}
+.swatches{display:flex;gap:4cqw;justify-content:center;margin:3cqw 0}
+.swatches button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;border:.7cqw solid rgba(255,255,255,.5);position:relative;z-index:35}
+.swatches button.on{border-color:#fff;transform:scale(1.15)}
+.actions{display:flex;gap:2.4cqw;position:relative;z-index:35}
+.actions button{all:unset;cursor:pointer;flex:1;text-align:center;padding:3.9cqw 2cqw;border-radius:99cqw;font-weight:800;font-size:3.7cqw;white-space:nowrap;background:#fff;color:var(--ink)}
+.actions button.ghost{background:transparent;color:#fff;border:.5cqw solid rgba(255,255,255,.6)}
+.actions button.link{flex:0 0 auto;background:none;color:#FFF6EA;padding:3.9cqw 1.6cqw;text-decoration:underline;text-underline-offset:.7cqw;font-weight:700}
+.actions button[disabled]{opacity:.55;cursor:progress}
+.how{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.5cqw;position:relative;z-index:35;padding:1.6cqw .4cqw;margin:-1.6cqw 0}
+.sheet{position:absolute;inset:0;z-index:60;background:rgba(10,9,8,.6);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheetin{background:#F3EEE3;color:#161412;width:100%;padding:7cqw 7cqw 8cqw;border-radius:6cqw 6cqw 0 0;animation:sheetUp .45s cubic-bezier(.16,1,.3,1) both}
+.sheetin dl{margin:3cqw 0 5cqw;display:grid;gap:2.6cqw}
+.sheetin dt{font:700 3cqw/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#C2491F}
+.sheetin dd{margin:.8cqw 0 0;font:500 3.6cqw/1.4 var(--display)}
+.sheetin .close{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;text-align:center;padding:3.9cqw;border-radius:99cqw;background:#161412;color:#FFF6EA;font-weight:800;font-size:3.7cqw}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.toast{position:absolute;left:50%;bottom:calc(100% + 2.4cqw);transform:translate(-50%,1.5cqw);opacity:0;pointer-events:none;white-space:nowrap;padding:2.2cqw 4.2cqw;border-radius:99cqw;background:#C8F43A;color:#161412;font:700 3.1cqw/1 "JetBrains Mono",monospace;transition:opacity .25s,transform .4s cubic-bezier(.2,1.5,.4,1)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:3.6cqw;font:700 2.9cqw/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.presented img{height:6.2cqw;width:auto}
+.unofficial{text-align:center;margin-top:1.6cqw;font:500 2.8cqw/1.3 var(--mono);opacity:.7}
+.start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
+.start svg{width:5cqw;height:5cqw;fill:currentColor}
+.traits{display:grid;gap:2.2cqw}.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}.trait span:last-child{text-align:right}.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
+.ring{position:absolute;width:150cqw;height:150cqw;right:-80cqw;bottom:-72cqw;animation:spin 40s linear infinite}
+.ring text{font:800 7.4px var(--display);letter-spacing:1.4px;text-transform:uppercase}
+.books{display:grid;grid-template-columns:repeat(var(--n,18),1fr);align-items:end;gap:2cqw .8cqw;border-bottom:1cqw solid #161412}
+.books i{width:100%;border-radius:.8cqw .8cqw .3cqw .3cqw;opacity:0;transform:translateY(-60cqw)}
+:is(.active,.leaving) .books i{animation:drop .7s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--d)}
+@keyframes drop{to{opacity:1;transform:none}}
+/* top percent: a crowd of dots, the few that light up are you and your peers */
+.crowd{display:grid;grid-template-columns:repeat(10,1fr);gap:2.6cqw;width:70cqw}
+.crowd.dense{grid-template-columns:repeat(40,1fr);gap:.5cqw;width:84cqw}
+.crowd i{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,currentColor 24%,transparent);transform:scale(0)}
+.crowd i.on{background:#C8F43A}
+.crowd i.me{box-shadow:0 0 0 1cqw #6C4BFF,0 0 0 1.7cqw #C8F43A;position:relative}
+.crowd i.me::after{content:"you";position:absolute;left:50%;bottom:calc(100% + 2.6cqw);transform:translateX(-50%);font:700 2.9cqw/1 var(--mono);letter-spacing:.04em;color:#C8F43A;white-space:nowrap}
+.crowd.dense i.me::after{bottom:calc(100% + 1.8cqw)}
+:is(.active,.leaving) .crowd i{animation:dotIn .5s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+:is(.active,.leaving) .crowd i.on{animation:dotIn .5s cubic-bezier(.3,1.6,.4,1) both,dotLit .7s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d),var(--dl)}
+@keyframes dotIn{from{transform:scale(0)}to{transform:none}}
+@keyframes dotLit{0%{background:color-mix(in srgb,currentColor 24%,transparent);scale:1}45%{background:#C8F43A;scale:1.8}100%{background:#C8F43A;scale:1}}
+/* token mix: the biggest slice becomes the floor of the slide */
+.mix{position:relative;display:flex;flex:1;min-height:50cqw;margin-top:5cqw;margin-bottom:-9cqw}
+.mix i{display:block;min-width:1.6cqw;transform:scaleY(0);transform-origin:bottom}
+:is(.active,.leaving) .mix i{animation:grow 1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d)}
+.mix .lead{position:absolute;left:8cqw;right:8cqw;bottom:13cqw}
+.mix .lead .big{display:block}
+.mix .lead small{display:block;font:700 3.2cqw/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-top:2cqw}
+.foot{font:500 2.9cqw/1.35 var(--mono);opacity:.8;margin-top:3cqw;color:var(--mute,inherit)}
+/* month chart */
+.mchart{display:grid;grid-template-columns:repeat(12,1fr);gap:1.6cqw;align-items:end;height:62cqw}
+.mcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1.4cqw}
+.mcol i{display:block;width:100%;border-radius:1.6cqw 1.6cqw .6cqw .6cqw;transform:scaleY(0);transform-origin:bottom}
+:is(.active,.leaving) .mcol i{animation:grow .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+.mcol b{font:700 2.7cqw/1 var(--mono);text-transform:uppercase}
+.mcol em{font:700 2.8cqw/1 var(--mono);font-style:normal;white-space:nowrap}
+@keyframes grow{to{transform:scaleY(1)}}
+/* stacked bar + legend */
+.stack{display:flex;height:14cqw;border-radius:4cqw;overflow:hidden}
+.stack i{display:block;height:100%;min-width:1.4cqw;transform:scaleX(0);transform-origin:left}
+:is(.active,.leaving) .stack i{animation:growX .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+@keyframes growX{to{transform:scaleX(1)}}
+.legend{display:grid;gap:2.2cqw}
+.legend div{display:grid;grid-template-columns:5cqw 1fr auto;align-items:center;gap:2.6cqw}
+.legend i{width:5cqw;height:5cqw;border-radius:50%;box-shadow:0 0 0 .4cqw rgba(127,127,127,.55)}
+.legend b{font-weight:700;font-size:4.6cqw;letter-spacing:-.01em}
+.legend span{font:700 3.2cqw/1 var(--mono)}
+/* model timeline */
+.tl{display:grid;grid-template-columns:repeat(12,1fr);gap:1cqw}
+.tl div{display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
+.tl i{display:block;width:100%;height:30cqw;border-radius:2cqw}
+.tl b{font:700 2.7cqw/1 var(--mono);text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:2cqw}
+.chips span{display:inline-flex;align-items:center;gap:1.6cqw;padding:1.8cqw 3.4cqw;border-radius:99cqw;font-weight:700;font-size:3.8cqw}
+.chips span i{width:3.4cqw;height:3.4cqw;border-radius:50%}
+/* money callout */
+.callout{border-radius:5cqw;padding:5cqw}
+.callout .h3{font-size:6.4cqw}
+/* prompter ID card */
+.idcard{position:relative;border-radius:4.5cqw;background:#FFF6EA;color:#161412;box-shadow:0 2.4cqw 0 rgba(22,20,18,.28)}
+.idcard .strip{display:flex;gap:3cqw;padding:2.6cqw 4cqw;border-radius:4.5cqw 4.5cqw 0 0;background:#161412;color:#FFF6EA;font:700 3cqw/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.idcard .idbody{display:grid;grid-template-columns:22cqw 1fr;gap:4cqw;padding:4.4cqw 4cqw 2cqw}
+.idcard .face{width:22cqw;height:22cqw;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12cqw;background:#6C4BFF;color:#C8F43A}
+.idcard .fields{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw 3cqw;align-content:center}
+.idcard .fields small{display:block;font:700 2.7cqw/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:.8cqw}
+.idcard .fields b{font-weight:800;font-size:5cqw;line-height:1;letter-spacing:-.02em}
+.idcard ul{list-style:none;padding:1cqw 4cqw 4.4cqw;display:grid;gap:1.4cqw;font:500 3cqw/1.3 var(--mono)}
+.idcard ul li::before{content:"\203A  ";opacity:.5}
+.stamp{position:absolute;right:3cqw;bottom:3cqw;background:#FFF6EA;padding:1.4cqw 3cqw;border:.7cqw solid #C2491F;border-radius:1.6cqw;color:#C2491F;font:800 5cqw/1 var(--display);letter-spacing:.06em;transform:rotate(-12deg)}
+:is(.active,.leaving) .stamp{animation:stamp .5s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(2.4)}to{opacity:.92;transform:rotate(-12deg) scale(1)}}
+/* then vs now */
+.vs{display:grid;gap:3cqw}
+.vs div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3cqw;padding:3.4cqw 4cqw;border-radius:4cqw}
+.vs b{display:block;font-weight:800;font-size:5.4cqw;letter-spacing:-.02em}
+.vs small{font:500 2.8cqw/1.3 var(--mono);opacity:.8}
+.vs strong{font-weight:800;font-size:9cqw;letter-spacing:-.04em;font-variation-settings:"wdth" 80}
+/* paused: the label in the top bar says so, and everything on the slide holds still */
+.paused-ind{display:none}
+.paused #brandline{display:none}
+.paused .paused-ind{display:block;padding:1.4cqw 2.6cqw;margin:-1.4cqw 0;border-radius:99cqw;background:currentColor}
+.paused-ind span{color:var(--pill-fg,#161412)}
+.stage.paused .slide.active *,.stage.paused .slide.active{animation-play-state:paused!important}
+/* first-run hint: shows once, then never again */
+.hint{position:absolute;left:6cqw;right:6cqw;bottom:7cqw;display:flex;justify-content:center;gap:2cqw;flex-wrap:wrap;z-index:46;pointer-events:none;opacity:0}
+.hint span{background:rgba(22,20,18,.82);color:#FFF6EA;font:600 2.9cqw/1 var(--mono);padding:2.2cqw 3cqw;border-radius:99cqw}
+.hint b{color:#C8F43A;font-weight:700}
+.hint.on{animation:hint 4.2s ease both 1.2s}
+@keyframes hint{0%{opacity:0;transform:translateY(2cqw)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{all:unset;cursor:pointer;margin-left:3cqw;padding:3.4cqw 2cqw;font:700 3.1cqw/1 var(--mono);letter-spacing:.04em;text-decoration:underline;text-underline-offset:.6cqw;position:relative;z-index:35}
+.skip[hidden]{display:none}
+.nb{white-space:nowrap}
+.mon.peak .mn{color:#6C4BFF;font-weight:800}
+.chips span small{font:700 2.7cqw/1 var(--mono);opacity:.75;margin-left:1cqw}
+.opt.picked{animation:shake .4s}
+/* ---- composition archetypes (see STYLE.md) ---- */
+.bleed{margin-left:-8cqw;margin-right:-8cqw}
+/* centred poster */
+.center{text-align:center;align-items:center}
+.center .slam{transform-origin:50% 70%}
+.center .chips{justify-content:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4cqw 8cqw;width:100%}
+.duo b{display:block;font-weight:800;font-size:10cqw;line-height:.9;letter-spacing:-.04em;font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums}
+.duo small{display:block;font:700 3.1cqw/1.2 var(--mono);color:var(--mute,inherit);text-transform:uppercase;letter-spacing:.04em;margin-top:1.2cqw}
+/* full-bleed eras: the chart is the floor of the slide */
+.eras{display:flex;flex:1;min-height:60cqw;margin-bottom:-9cqw;margin-top:6cqw}
+.era{position:relative;transform:scaleY(0);transform-origin:bottom}
+:is(.active,.leaving) .era{animation:grow 1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d)}
+.era b{position:absolute;left:50%;bottom:9cqw;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;font-weight:800;line-height:1;letter-spacing:-.03em;font-variation-settings:"wdth" 80}
+.era small{position:absolute;left:0;right:0;bottom:3.4cqw;text-align:center;font:700 2.8cqw/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+/* a tool's name set in proportion to how much Claude used it */
+.tscale{display:flex;flex-direction:column;gap:1cqw}
+.tscale div{display:flex;align-items:baseline;gap:3cqw}
+.tscale .big{line-height:.9;letter-spacing:-.04em;white-space:nowrap}
+.tscale span{font:700 3.2cqw/1 var(--mono);opacity:.85}
+/* stacked big-number rows */
+.stats{display:flex;flex-direction:column}
+.stat{display:flex;justify-content:space-between;align-items:flex-end;gap:4cqw;border-top:.6cqw solid #161412;padding:2.4cqw 0 2.8cqw}
+.stat b{font-weight:800;font-size:15cqw;line-height:.82;letter-spacing:-.05em;font-variation-settings:"wdth" 75;font-variant-numeric:tabular-nums}
+.stat span{font-weight:700;font-size:4.4cqw;line-height:1.1;text-align:right;max-width:34cqw}
+/* three stats in a row, split by rules */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);border-top:.6cqw solid currentColor;border-bottom:.6cqw solid currentColor}
+.trio div{padding:3.4cqw 0 3.4cqw 3cqw;border-left:.6cqw solid currentColor}
+.trio div:first-child{border-left:0;padding-left:0}
+.trio b{display:block;font-weight:800;font-size:10.5cqw;line-height:.9;letter-spacing:-.04em;font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums}
+.trio small{display:block;font:700 3.1cqw/1.25 var(--mono);margin-top:1.4cqw;color:var(--mute,inherit)}
+/* tilted marquee band of repeating type */
+.band{margin:0 -24cqw;padding:2.4cqw 0;overflow:hidden;white-space:nowrap;rotate:-6deg}
+.band .track{display:inline-flex;gap:7cqw;padding-right:7cqw;font-weight:800;font-size:12cqw;line-height:1;letter-spacing:-.035em;font-variation-settings:"wdth" 80;animation:marquee var(--mt,14s) linear infinite}
+.band .track span{display:inline-flex;gap:7cqw}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.ruled .row{border-top:.4cqw solid rgba(22,20,18,.18);padding-top:2.6cqw}
+.opt .mark svg{width:6cqw;height:6cqw;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+/* two-tone ring: reads on every slide colour, including the white Save and Start buttons */
+.stage button:focus-visible,.nav:focus-visible{outline:.6cqw solid #FFF6EA;outline-offset:.5cqw;box-shadow:0 0 0 1.3cqw #161412}
+.nav:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<button class="nav" id="navPrev" style="left:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Previous">&#8249;</button>
+<button class="nav" id="navNext" style="right:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Next">&#8250;</button>
+<main class="stage" id="stage">
+  <div class="bars" id="bars"></div>
+  <div class="chrome" id="chrome">
+    <span id="brandline"><span>Claude Wrapped</span></span><span class="paused-ind" aria-hidden="true"><span>Paused</span></span>
+    <span class="btns">
+      <button id="btnPause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" id="icoPause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button id="btnSound" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" id="icoSound"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+    </span>
+  </div>
+  <div id="slides"></div>
+
+
+  <div class="flash" id="flash"></div>
+  <div class="hint" id="hint" aria-hidden="true"><span><b>Tap right</b> for next</span><span><b>Tap left</b> to go back</span><span><b>Hold</b> to pause</span></div>
+  <div class="sr" id="sr" aria-live="polite"></div>
+  <div class="grain"></div>
+</main>
+
+<script id="wrapped-data" type="application/json">/*__WRAPPED_DATA__*/null</script>
+<script>
+"use strict";
+/* ============================== data ============================== */
+const DEMO = {"year":2026,"generatedAt":"2026-11-30T12:00:00Z","name":"Alex","coverage":{"firstDay":"2026-01-06","lastDay":"2026-11-29","partial":false},"totals":{"sessions":812,"prompts":9431,"replies":61220,"activeHours":688,"claudeHours":1041,"activeDays":214,"longestStreak":41,"streakEnd":"2026-04-19","tokens":21400000000,"input":38000000,"output":61000000,"cacheRead":20100000000,"cacheWrite":1201000000,"planMode":96,"compactions":58,"todoUpdates":2400,"longestPromptWords":1240,"webFetches":640,"claudeWords":2650000,"promptWords":210000,"linesWritten":420000,"filesTouched":5120,"subagents":1210,"commits":433,"pushes":201,"webSearches":2100,"toolCalls":121000,"projects":37,"versions":44,"medianSessionMin":22},"value":{"usd":34800,"perActiveDay":162.6,"topPct":2,"cacheSaved":91200},"tokenPeak":{"date":"2026-03-14","tokens":412000000},"months":[{"prompts":310,"hours":22,"days":14},{"prompts":520,"hours":38,"days":17},{"prompts":980,"hours":71,"days":22},{"prompts":760,"hours":55,"days":19},{"prompts":640,"hours":47,"days":18},{"prompts":790,"hours":58,"days":16},{"prompts":900,"hours":66,"days":19},{"prompts":1020,"hours":75,"days":20},{"prompts":1091,"hours":80,"days":21},{"prompts":1240,"hours":90,"days":24},{"prompts":1180,"hours":86,"days":24},{"prompts":0,"hours":0,"days":0}],"modelByMonth":["Sonnet 4.5","Sonnet 4.5","Opus 4.5","Opus 4.5","Opus 5","Opus 5","Opus 5","Fable 5.2","Opus 5.5","Opus 5.5","Opus 5.5","Opus 5.5"],"latestNight":{"date":"2026-03-14","time":"3:47 AM","late":1427},"lastYear":{"year":2025,"activeHours":240,"prompts":3100,"activeDays":120,"tokens":4800000000,"personality":"The Night Owl"},"prompter":{"age":19,"style":"iPad kid","quip":"A little chaotic. Claude gets it.","id":"#CW-26-4F2A","lowercase":3904,"slang":611,"swears":142,"please":342,"questions":2100,"allCaps":9,"avgWords":22},"agentTypes":[{"name":"general-purpose","count":640},{"name":"Explore","count":420},{"name":"Plan","count":110},{"name":"code-reviewer","count":40}],"models":[{"name":"Opus 5.5","msgs":30000,"share":0.58},{"name":"Sonnet 5.5","msgs":12000,"share":0.21},{"name":"Fable 5.2","msgs":6000,"share":0.11},{"name":"Haiku 5.5","msgs":3000,"share":0.06},{"name":"Opus 5","msgs":2000,"share":0.04}],"projects":[{"name":"saas-dashboard","hours":212,"sessions":140,"prompts":2100},{"name":"portfolio-site","hours":96,"sessions":61,"prompts":820},{"name":"n8n-agents","hours":71,"sessions":88,"prompts":760},{"name":"newsletter","hours":40,"sessions":30,"prompts":410},{"name":"scraper","hours":22,"sessions":19,"prompts":160}],"skills":[{"name":"frontend-design","count":212},{"name":"code-review","count":160},{"name":"linkedin-post","count":88},{"name":"pdf","count":41},{"name":"deploy","count":30}],"slash":[],"tools":[{"name":"Bash","count":41000},{"name":"Read","count":33000},{"name":"Edit","count":21000},{"name":"Write","count":9000},{"name":"Grep","count":7000},{"name":"MCP","count":5000}],"mcp":[{"name":"github","count":900},{"name":"notion","count":410},{"name":"supabase","count":300},{"name":"figma","count":120}],"langs":[{"name":"TypeScript","share":0.41},{"name":"Python","share":0.22},{"name":"Markdown","share":0.17},{"name":"CSS","share":0.1},{"name":"SQL","share":0.06},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.38},{"name":"Fixing bugs","share":0.21},{"name":"Automation & agents","share":0.15},{"name":"Writing & content","share":0.11},{"name":"Data & analysis","share":0.08},{"name":"Research & learning","share":0.07}],"clock":{"hours":[40,22,9,3,1,2,8,40,160,300,410,420,330,380,460,470,420,300,240,260,310,290,180,90],"peakHour":15,"peakLabel":"3 PM","label":"Afternoon Grinder"},"weekdays":[300,1700,1900,1800,1750,1500,481],"heat":{},"biggestDay":{"date":"2026-03-14","prompts":312,"hours":13.5,"claudeHours":31.2,"sessions":19},"longestSession":{"project":"saas-dashboard","minutes":512,"date":"2026-02-02","prompts":88},"receipts":{"absolutelyRight":87,"please":342,"thanks":289,"sorry":12,"swears":19,"pushback":140,"interrupts":220,"allCaps":9,"questions":2100,"wow":61},"firstPrompt":{"date":"2026-01-06","text":"help me set up a next.js app with auth","project":"saas-dashboard"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Claude time went into making things: new files, big edits, whole systems. You think in blueprints and let Claude lay the bricks.","colors":["#FF6B35","#FFD23F"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.31},{"label":"Delegator","value":.55},{"label":"Marathoner","value":.4}]}};
+(function fillDemoHeat(){ const d=new Date(2026,0,6); for(let i=0;i<328;i++){ const r=Math.sin(i*1.7)*0.5+0.5; if(r>0.3){ const k=d.toISOString().slice(0,10); DEMO.heat[k]=Math.round(r*60);} d.setDate(d.getDate()+1);} })();
+
+const raw = document.getElementById('wrapped-data').textContent.trim();
+let D; try { D = JSON.parse(raw); } catch { D = null; }
+const params = new URLSearchParams(location.search);
+if (!D || params.has('demo')) D = DEMO;
+const MUTED_START = params.has('mute');
+const LOGO_DARK = "__AIS_LOGO_DARK__", LOGO_LIGHT = "__AIS_LOGO_LIGHT__";
+
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n || 0).toLocaleString('en-US');
+const short = n => { n = n || 0; const a = Math.abs(n);
+  if (a >= 1e12) return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
+  if (a >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
+  if (a >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+  if (a >= 1e4) return (n/1e3).toFixed(0)+'K';
+  return fmt(n); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dt = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const dateLong = k => { const d = dt(k); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+const pct = x => { const p = x*100; return p >= 10 ? Math.round(p)+'%' : p >= 1 ? p.toFixed(1).replace(/\.0$/,'')+'%' : '<1%'; };
+const bigSize = (str, max = 46) => Math.min(max, 150 / Math.max(1, String(str).length));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Snap any colour to the nearest palette bright, so data-supplied colours (the persona's) never go off-palette.
+const toPal = hex => { const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const c = rgb(String(hex).padEnd(7, '0'));
+  return ['#E2653A', '#6C4BFF', '#FF7AB8', '#C8F43A', '#55C6F5', '#FFC53D'].reduce((b, p) => { const d = rgb(p).reduce((a, v, i) => a + (v - c[i]) ** 2, 0); return d < b.d ? { p, d } : b; }, { p: '#6C4BFF', d: Infinity }).p; };
+const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + 's')}`;
+const T = D.totals || {};
+const YEAR = D.year;
+
+/* ============================== palette ============================== */
+const P = {
+  cream:  {bg:'#F3EEE3', fg:'#161412', ac:'#C2491F', soft:'rgba(22,20,18,.08)'},
+  orange: {bg:'#E2653A', fg:'#FFF6EA', ac:'#161412', soft:'rgba(255,255,255,.16)', mute:'#161412'}, // mute: labels and captions; cream is only 3:1 on orange
+  ink:    {bg:'#161412', fg:'#F3EEE3', ac:'#C8F43A', soft:'rgba(255,255,255,.08)'},
+  violet: {bg:'#6C4BFF', fg:'#FFF8EE', ac:'#C8F43A', soft:'rgba(255,255,255,.14)'},
+  pink:   {bg:'#FF7AB8', fg:'#161412', ac:'#161412', soft:'rgba(22,20,18,.1)'},
+  lime:   {bg:'#C8F43A', fg:'#161412', ac:'#6C4BFF', soft:'rgba(22,20,18,.09)'},
+  sky:    {bg:'#55C6F5', fg:'#161412', ac:'#161412', soft:'rgba(22,20,18,.09)'},
+  forest: {bg:'#0F3B2D', fg:'#A3F0C4', ac:'#FFC53D', soft:'rgba(163,240,196,.12)'},
+  sun:    {bg:'#FFC53D', fg:'#161412', ac:'#6C4BFF', soft:'rgba(22,20,18,.09)'},
+  night:  {bg:'#1A1240', fg:'#F3EEE3', ac:'#FF7AB8', soft:'rgba(255,255,255,.1)'},
+};
+
+/* decorative shapes: cut-paper feel, never logos */
+function shapes(list) {
+  return `<div class="shapes" aria-hidden="true">${list.map((s, i) => {
+    const y = s.free ? s.y : Math.max(s.y, 9); // 9cqh clears the top bar
+    const st = `left:${s.x}cqw;top:${y}cqh;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t||14}s;--dx:${s.dx||3}cqw;--dy:${s.dy||-4}cqw;--rot:${s.r||18}deg;opacity:${s.o??1}`;
+    let svg = '';
+    if (s.k === 'circle') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${s.c}"/></svg>`;
+    if (s.k === 'ring') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${s.c}" stroke-width="12"/></svg>`;
+    if (s.k === 'half') svg = `<svg viewBox="0 0 100 100"><path d="M0 50a50 50 0 0 1 100 0z" fill="${s.c}"/></svg>`;
+    if (s.k === 'star') { let d=''; for(let i=0;i<16;i++){const r=i%2?22:50,a=i*Math.PI/8; d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);} svg = `<svg viewBox="0 0 100 100"><path d="${d}z" fill="${s.c}"/></svg>`; }
+    if (s.k === 'flower') { let d=''; for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=40+10*Math.sin(a*6); d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);} svg = `<svg viewBox="0 0 100 100"><path d="${d}z" fill="${s.c}"/></svg>`; }
+    if (s.k === 'squiggle') svg = `<svg viewBox="0 0 200 60"><path d="M5 30q20-30 40 0t40 0 40 0 40 0 30 0" fill="none" stroke="${s.c}" stroke-width="14" stroke-linecap="round"/></svg>`;
+    if (s.k === 'stripes') svg = `<svg viewBox="0 0 100 100">${[0,1,2,3,4].map(i=>`<rect x="0" y="${i*20}" width="100" height="10" rx="5" fill="${s.c}"/>`).join('')}</svg>`;
+    if (s.k === 'pill') svg = `<svg viewBox="0 0 100 40"><rect width="100" height="40" rx="20" fill="${s.c}"/></svg>`;
+    if (s.k === 'caret') svg = `<svg viewBox="0 0 100 100"><path d="M24 16 70 50 24 84" fill="none" stroke="${s.c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    if (s.k === 'cursor') svg = `<svg viewBox="0 0 100 100"><rect class="blink" x="30" y="4" width="40" height="92" rx="5" fill="${s.c}"/></svg>`;
+    if (s.k === 'diff') svg = `<svg viewBox="0 0 100 100" fill="none" stroke="${s.c}" stroke-width="13" stroke-linecap="round"><path d="M30 8v44M8 30h44M48 80h44"/></svg>`;
+    if (s.k === 'bracket') svg = `<svg viewBox="0 0 100 100" fill="none" stroke="${s.c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M36 8c-14 0-14 8-14 20v8c0 8-4 14-12 14 8 0 12 6 12 14v8c0 12 0 20 14 20M64 8c14 0 14 8 14 20v8c0 8 4 14 12 14-8 0-12 6-12 14v8c0 12 0 20-14 20"/></svg>`;
+    if (s.k === 'grid') svg = `<svg viewBox="0 0 100 100">${Array.from({length:25},(_,i)=>`<circle cx="${10+(i%5)*20}" cy="${10+Math.floor(i/5)*20}" r="4" fill="${s.c}"/>`).join('')}</svg>`;
+    return `<div class="shape" style="${st}"><div class="sin" style="--sd:${(.15 + i * .14).toFixed(2)}s">${svg}</div></div>`;
+  }).join('')}</div>`;
+}
+
+/* a tilted band of repeating type that scrolls forever. Two identical halves, so the -50% loop is seamless. */
+function marquee(text, n = 4) { const half = `<span>${Array.from({ length: n }, () => `<b>${esc(text)}</b>`).join('')}</span>`; return `<div class="track">${half}${half}</div>`; }
+
+/* ============================== music (all generated live, no samples) ============================== */
+// A 32-bar song in F major, written out rather than looped: four 4-bar chord progressions in an
+// A B A C / A B C D form, each with its own melody, so nothing repeats for about a minute.
+// Slide "energy" (0-4) sets the arrangement:
+//   1  pad and a soft arpeggio
+//   2  adds bass, half-time drums and a quiet melody
+//   3  the full groove: electric-piano chords, claps, fills, sidechain pump
+//   4  the peak: doubled melody, extra percussion, crashes
+// wrapped.mjs --music <file> swaps all of this for the person's own track.
+const CUSTOM_MUSIC = (s => s.startsWith('data:audio') ? s : null)("__CUSTOM_MUSIC__");
+
+function MusicEngine(ctx, out) {
+  const BPM = 116, SPB = 60 / BPM / 4, SWING = SPB * .14;
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  const rnd = Math.random, vel = () => .85 + rnd() * .15;
+  const CUT = [500, 1300, 3200, 8000, 15000]; // the whole band opens up as energy rises
+  let energy = 0;
+
+  // instruments -> pump (sidechain ducking) -> tone (energy filter) -> out. Drums skip both.
+  const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = CUT[0]; tone.Q.value = .5; tone.connect(out);
+  const pump = ctx.createGain(); pump.connect(tone);
+  const conv = ctx.createConvolver(); const len = ctx.sampleRate * 2.4; const ib = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  conv.buffer = ib; const verbIn = ctx.createGain(); const vg = ctx.createGain(); vg.gain.value = .26; verbIn.connect(conv); conv.connect(vg); vg.connect(out);
+  const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 3; const fb = ctx.createGain(); fb.gain.value = .28; const dg = ctx.createGain(); dg.gain.value = .16;
+  const delayIn = ctx.createGain(); delayIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(tone);
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+  const osc = (type, freq, t, stop) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; o.start(t); o.stop(stop); return o; };
+  function noiseSrc(t, dur) { const s = ctx.createBufferSource(); s.buffer = noise; s.start(t, Math.random() * .9); s.stop(t + dur); return s; }
+  function filt(type, freq, q = 1) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = q; return b; }
+
+  // ---- drums ----
+  function kick(t, v = 1, long = 0) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + .11 + long * .2);
+    env(g, t, .002, .95 * v, .3 + long); o.connect(g); g.connect(out); o.start(t); o.stop(t + .5 + long);
+    const c = noiseSrc(t, .02), hp = filt('highpass', 3000), cg = ctx.createGain(); env(cg, t, .001, .1 * v, .012); c.connect(hp); hp.connect(cg); cg.connect(out); // click, so it reads on laptop speakers
+    if (energy >= 3 && !long) { pump.gain.setValueAtTime(.45, t); pump.gain.setTargetAtTime(1, t + .02, .07); }
+  }
+  function clap(t, v = 1) {
+    const bp = filt('bandpass', 1500, .8), g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    [0, .011, .022].forEach(d => { g.gain.setValueAtTime(.3 * v, t + d); g.gain.exponentialRampToValueAtTime(.04 * v, t + d + .009); });
+    g.gain.setValueAtTime(.28 * v, t + .033); g.gain.exponentialRampToValueAtTime(0.0001, t + .2);
+    const s = noiseSrc(t, .3); s.connect(bp); bp.connect(g); g.connect(out); g.connect(verbIn);
+  }
+  function snare(t, v = 1) {
+    const s = noiseSrc(t, .25), bp = filt('bandpass', 2400, .7), g = ctx.createGain(); env(g, t, .001, .2 * v, .11); s.connect(bp); bp.connect(g); g.connect(out); g.connect(verbIn);
+    const o = osc('triangle', 220, t, t + .15), og = ctx.createGain(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(160, t + .06); env(og, t, .001, .14 * v, .07); o.connect(og); og.connect(out);
+  }
+  function hat(t, v = 1, open = false) { const s = noiseSrc(t, open ? .4 : .08), hp = filt('highpass', open ? 7000 : 8500), g = ctx.createGain(); env(g, t, .001, (open ? .065 : .085) * v, open ? .2 : .035); s.connect(hp); hp.connect(g); g.connect(out); }
+  function shaker(t, v = 1) { const s = noiseSrc(t, .1), bp = filt('bandpass', 7500, 1.2), g = ctx.createGain(); env(g, t, .004, .035 * v, .045); s.connect(bp); bp.connect(g); g.connect(out); }
+  function tom(t, n, v = 1) { const o = osc('sine', f(n), t, t + .35), g = ctx.createGain(); o.frequency.setValueAtTime(f(n), t); o.frequency.exponentialRampToValueAtTime(f(n) * .62, t + .22); env(g, t, .002, .32 * v, .24); o.connect(g); g.connect(out); g.connect(verbIn); }
+  function crash(t, v = 1) { const s = noiseSrc(t, 2), hp = filt('highpass', 5000), g = ctx.createGain(); env(g, t, .002, .08 * v, 1.7); s.connect(hp); hp.connect(g); g.connect(out); g.connect(verbIn); }
+
+  // ---- band ----
+  function bass(t, n, dur, v = 1) {
+    const sub = osc('sine', f(n), t, t + dur + .05), sg = ctx.createGain(); env(sg, t, .005, .22 * v, dur); sub.connect(sg); sg.connect(pump);
+    const o = osc('sawtooth', f(n), t, t + dur + .05), lp = filt('lowpass', 1100, 3), g = ctx.createGain();
+    lp.frequency.setValueAtTime(1100, t); lp.frequency.exponentialRampToValueAtTime(260, t + dur * .8); env(g, t, .005, .08 * v, dur); o.connect(lp); lp.connect(g); g.connect(pump);
+  }
+  function pad(t, notes, dur, lvl) {
+    const lp = filt('lowpass', 2200), g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(lvl, t + .8); g.gain.setValueAtTime(lvl, t + dur - .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .6);
+    lp.connect(g); g.connect(pump); g.connect(verbIn);
+    notes.forEach(n => [-8, 8].forEach(dc => { const o = osc('sawtooth', f(n), t, t + dur + .7); o.detune.value = dc; o.connect(lp); }));
+  }
+  function keys(t, notes, v = 1) { // 1:1 FM electric piano: bright on the attack, warm as it rings
+    const g = ctx.createGain(); env(g, t, .004, .03 * v, 1.1); g.connect(pump); g.connect(verbIn);
+    notes.forEach(n => {
+      const c = osc('sine', f(n), t, t + 1.3), m = osc('sine', f(n), t, t + 1.3), mg = ctx.createGain();
+      mg.gain.setValueAtTime(f(n) * 1.6, t); mg.gain.exponentialRampToValueAtTime(f(n) * .15, t + .5);
+      m.connect(mg); mg.connect(c.frequency); c.connect(g);
+    });
+  }
+  function pluck(t, n, v = 1) { const o = osc('triangle', f(n), t, t + .35), lp = filt('lowpass', 4200), g = ctx.createGain(); lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + .25); env(g, t, .004, .08 * v, .26); o.connect(lp); lp.connect(g); g.connect(pump); g.connect(delayIn); }
+  function lead(t, n, dur, vol, dbl) {
+    const lp = filt('lowpass', 3400, 1.5), g = ctx.createGain(), end = t + Math.max(dur, SPB * 1.5), pk = .05 * vol, dec = Math.min(.2, dur * .8);
+    lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(1500, t + .35);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + .015); g.gain.exponentialRampToValueAtTime(pk * .65, t + .015 + dec);
+    g.gain.setValueAtTime(pk * .65, end); g.gain.exponentialRampToValueAtTime(0.0001, end + .28);
+    const lfo = osc('sine', 5.2, t, end + .3), lg = ctx.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(9, t + .35); lfo.connect(lg); // vibrato that eases in
+    [-6, 6].forEach(dc => { const o = osc('sawtooth', f(n), t, end + .3); o.detune.value = dc; lg.connect(o.detune); o.connect(lp); });
+    if (dbl) { const o = osc('triangle', f(n + 12), t, end + .3), og = ctx.createGain(); og.gain.value = .35; o.connect(og); og.connect(lp); }
+    lp.connect(g); g.connect(tone); g.connect(delayIn); g.connect(verbIn);
+  }
+  function bell(t, n, v = 1) { [1, 2.01, 3.98].forEach((m, i) => { const o = osc('sine', f(n) * m, t, t + 1.6), g = ctx.createGain(); env(g, t, .004, (.07 / (i + 1)) * v, 1.4 / (i + 1)); o.connect(g); g.connect(out); g.connect(verbIn); }); }
+
+  // ---- the song ----
+  // [bass root, voicing]; voicings sit between E3 and G4 and move by small steps.
+  const CH = { F: [41, [53, 57, 60, 64]], Am: [45, [52, 55, 57, 60]], Dm: [38, [53, 57, 60, 62]], Bb: [46, [53, 57, 58, 62]],
+    C: [36, [52, 55, 60, 62]], Gm: [43, [53, 55, 58, 62]], Csus: [36, [53, 55, 58, 60]] };
+  const PROG = [['F', 'Am', 'Dm', 'Bb'], ['Bb', 'C', 'Am', 'Dm'], ['Gm', 'Csus', 'F', 'Dm'], ['Bb', 'C', 'Dm', 'C']];
+  // Melodies: [16th step within the 4-bar phrase, MIDI note, length in 16ths].
+  const MEL = [
+    [[0,72,3],[3,74,1],[4,76,4],[10,74,2],[12,72,4], [16,72,3],[19,74,1],[20,76,2],[22,79,6],[28,76,4],
+     [32,77,3],[35,76,1],[36,74,4],[42,72,2],[44,74,4], [48,74,2],[50,72,2],[52,70,4],[56,69,8]],
+    [[0,74,2],[2,77,2],[4,81,6],[10,79,2],[12,77,4], [16,76,3],[19,77,1],[20,79,6],[26,76,2],[28,72,4],
+     [32,72,2],[34,76,2],[36,81,6],[42,79,2],[44,76,4], [48,77,3],[51,76,1],[52,74,8],[60,72,4]],
+    [[0,74,6],[6,70,2],[8,74,4],[12,77,4], [16,79,6],[22,77,2],[24,74,4],[28,72,4],
+     [32,76,8],[40,77,2],[42,76,2],[44,72,4], [48,74,10],[60,72,2],[62,74,2]],
+    [[0,77,2],[2,74,2],[4,70,4],[8,74,4],[12,77,4], [16,79,8],[24,76,4],[28,79,4],
+     [32,81,6],[38,79,2],[40,77,4],[44,74,4], [48,76,4],[52,79,4],[56,77,2],[58,76,2],[60,74,4]],
+  ].map(list => new Map(list.map(([s, n, l]) => [s, [n, l]])));
+  const FORM = [0, 1, 0, 2, 0, 1, 2, 3];   // 8 phrases = 32 bars before the song comes round again
+  const LEAD = [1, 1, 1, 1, 0, 0, 1, 1];   // the melody rests for two phrases and the arpeggio carries it
+  const ARPS = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 2, 3, 2, 1], [3, 2, 1, 0]];
+
+  function schedule(s, t) {
+    const E = energy; if (E <= 0) return;
+    const bar = Math.floor(s / 16), i = s % 16, ph = Math.floor(bar / 4) % FORM.length, p = FORM[ph], bi = bar % 4, pi = bi * 16 + i;
+    const [root, ch] = CH[PROG[p][bi]];
+    const tt = t + (i % 2 ? SWING : 0), fill = E >= 3 && bi === 3;
+
+    if (i === 0) pad(t, ch, 16 * SPB, E >= 3 ? .022 : E === 2 ? .045 : .055);
+    if (E >= 3 && (bi % 2 ? [0, 6, 11] : [0, 6, 10]).includes(i)) keys(tt, ch, i === 0 ? 1 : .7);
+
+    if (E === 1 && i % 4 === 0) pluck(t, ch[(i / 4) % 4] + 12, .5);
+    if (E >= 2 && i % 2 === 0) { const pat = ARPS[ph % ARPS.length]; pluck(tt, ch[pat[(i / 2) % pat.length]] + (!LEAD[ph] && E >= 3 ? 24 : 12), (LEAD[ph] ? .45 : .85) * vel()); }
+
+    if (E >= 2 && LEAD[ph]) { const m = MEL[p].get(pi); if (m) lead(tt, m[0], m[1] * SPB, E === 2 ? .5 : E >= 4 ? 1.1 : .9, E >= 4); }
+
+    if (E === 2) { if (i === 0) bass(t, root, SPB * 7, .8); if (i === 8) bass(t, root, SPB * 5, .7); }
+    if (E >= 3) {
+      const BL = { 0: 0, 3: 0, 6: 12, 8: 0, 11: 7, 14: 12 };
+      if (i in BL) bass(tt, root + BL[i], SPB * (i === 14 ? 1.5 : 2.2), i === 0 ? 1 : .8);
+      if (E >= 4 && (i === 2 || i === 10)) bass(tt, root + 12, SPB, .5);
+    }
+
+    if (E === 2) {
+      if (i === 0 || i === 8 || (i === 10 && bi % 2)) kick(t, i === 10 ? .6 : .85);
+      if (i === 12) clap(t, .45);
+      if (i % 4 === 2) hat(tt, .55 * vel());
+    } else if (E >= 3) {
+      if (i % 4 === 0) kick(t);
+      if (i === 14 && bi === 1) kick(t, .45);
+      if (i === 4 || (i === 12 && !fill)) clap(t, vel());
+      if (fill && i >= 12) snare(tt, .45 + (i - 12) * .18);
+      if (fill && E >= 4 && (i === 8 || i === 10)) tom(tt, i === 8 ? 52 : 47, .6);
+      if (i % 4 === 2 && !(fill && i === 14)) hat(tt, .8 * vel(), true);
+      if (i % 2 === 1) shaker(tt, (i % 4 === 3 ? 1 : .6) * vel());
+      if (E >= 4) {
+        if (i % 4 !== 2) hat(tt, (i % 2 ? .35 : .55) * vel());
+        if (bi % 2 && (i === 7 || i === 11)) tom(tt, i === 7 ? 50 : 45, .5);
+      }
+      if (pi === 0 && (E >= 4 || ph % 2 === 0)) crash(t, E >= 4 ? 1 : .6);
+    }
+  }
+
+  return {
+    SPB, get energy() { return energy; }, schedule,
+    setEnergy(e, at) { energy = e; tone.frequency.setTargetAtTime(CUT[Math.max(0, Math.min(4, e))], at, .5); },
+    riser(t, dur) {
+      const s = noiseSrc(t, dur), bp = filt('bandpass', 300, 3), g = ctx.createGain();
+      bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(6000, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .05);
+      s.connect(bp); bp.connect(g); g.connect(out);
+      for (let k = 0; k < dur / .25; k++) { const at = t + dur - (k * k * .02 + k * .05); if (at > t) snare(at, .15 + .5 * (1 - k / (dur / .25))); }
+    },
+    impact(t) {
+      kick(t, 1.3, .8); crash(t, 1.3);
+      [65, 69, 72, 77].forEach((n, i) => bell(t + i * .07, n, .9));
+    },
+    sparkle(t) { [72, 76, 79, 84].forEach((n, i) => bell(t + i * .09, n, .7)); },
+    tap(t) { const o = osc('sine', 1800, t, t + .06), g = ctx.createGain(); env(g, t, .001, .03, .03); o.connect(g); g.connect(out); },
+  };
+}
+
+// The person's own track (wrapped.mjs --music <file>): plays on a loop with fades, no cues.
+function FileMusic(src) {
+  const el = new Audio(src); el.loop = true; el.volume = 0;
+  let muted = MUTED_START, started = false, fadeT = 0;
+  const fadeTo = v => { clearInterval(fadeT); fadeT = setInterval(() => { const d = v - el.volume; if (Math.abs(d) <= .03) { el.volume = v; clearInterval(fadeT); } else el.volume = Math.max(0, Math.min(1, el.volume + Math.sign(d) * .03)); }, 30); };
+  return {
+    get on() { return started && !muted; }, get muted() { return muted; },
+    start() { started = true; el.play().catch(() => {}); if (!muted) fadeTo(.85); },
+    applyVol() { fadeTo(muted ? 0 : .85); },
+    toggle() { muted = !muted; if (muted) fadeTo(0); else this.start(); return muted; },
+    suspend() { el.pause(); }, resume() { if (started) el.play().catch(() => {}); },
+    setEnergy() {}, riser() {}, impact() {}, sparkle() {}, tap() {},
+  };
+}
+
+const Music = (() => {
+  if (CUSTOM_MUSIC) return FileMusic(CUSTOM_MUSIC);
+  let ctx, master, E, timer, step = 0, nextT = 0, energy = 0, muted = MUTED_START, started = false;
+  const VOL = 0.5;
+  const chain = c => { const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; const g = c.createGain(); g.connect(comp); comp.connect(c.destination); return g; };
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC(); master = chain(ctx); master.gain.value = 0;
+    E = MusicEngine(ctx, master); E.setEnergy(energy, ctx.currentTime);
+    return true;
+  }
+  function tick() { if (!ctx) return; while (nextT < ctx.currentTime + .14) { E.schedule(step, nextT); nextT += E.SPB; step++; } }
+  return {
+    get on() { return started && !muted; },
+    get muted() { return muted; },
+    start() {
+      if (!started) { if (!init()) return; started = true; nextT = ctx.currentTime + .08; timer = setInterval(tick, 25); }
+      ctx.resume(); this.applyVol();
+    },
+    applyVol() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(muted ? 0 : VOL, t + .4); },
+    toggle() { muted = !muted; if (muted) this.applyVol(); else this.start(); return muted; },
+    suspend() { ctx && ctx.suspend(); }, resume() { ctx && started && ctx.resume(); },
+    setEnergy(e) { energy = e; if (E) E.setEnergy(e, ctx.currentTime); },
+    riser(dur) { if (ctx) E.riser(ctx.currentTime + .02, dur); },
+    impact() { if (!ctx) return; const t = ctx.currentTime + .02; E.impact(t); step = Math.ceil(step / 16) * 16; nextT = Math.max(nextT, t + .05); },
+    sparkle() { if (ctx) E.sparkle(ctx.currentTime + .02); },
+    // Seconds until the next quarter-note beat reaches the speakers, or null when the music isn't playing.
+    toBeat() { if (!ctx || !started || muted || ctx.state !== 'running') return null; const beat = E.SPB * 4;
+      const t = nextT + ((4 - step % 4) % 4) * E.SPB + (ctx.outputLatency || 0) - ctx.currentTime; return ((t % beat) + beat) % beat; },
+    tap() { if (ctx && !muted) E.tap(ctx.currentTime); },
+    // Renders the song offline, for checking the mix without a speaker. plan: [[second, energy], ...]
+    renderPreview(seconds, plan) {
+      const oc = new OfflineAudioContext(2, Math.ceil(seconds * 44100), 44100), g = chain(oc); g.gain.value = VOL;
+      const e = MusicEngine(oc, g); let s = 0;
+      for (let t = .05; t < seconds; t += e.SPB, s++) { const p = plan.filter(x => x[0] <= t).at(-1); if (p && e.energy !== p[1]) e.setEnergy(p[1], t); e.schedule(s, t); }
+      return oc.startRendering();
+    },
+  };
+})();
+
+/* ============================== slides ============================== */
+const S = [];
+const add = (o) => S.push(Object.assign({ dur: 7500, energy: 2 }, o));
+const firstName = D.name && D.name !== 'You' ? D.name : null;
+const topModel = (D.models || [])[0];
+const CH = D.chat || null;
+const sessWord = T.codeSessions === 0 && CH ? 'chats' : CH ? 'sessions and chats' : 'sessions';
+const hours = T.activeHours || 0;
+const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? 'minutes' : 'hours';
+
+// 1. Cover
+add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
+  <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cp" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+  <text fill="${P.cream.ac}"><textPath href="#cp">claude wrapped ${YEAR} &#183; your year with claude &#183; claude wrapped ${YEAR} &#183; your year &#183;</textPath></text></svg>
+  ${shapes([{k:'flower',x:-20,y:57,w:40,c:P.cream.ac,t:18},{k:'circle',x:72,y:3,w:32,c:'#6C4BFF',t:12,free:1}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + ', this is' : 'This is'}</div>
+    <div class="h1 a mt1" style="--d:.2s;font-size:19cqw">Your ${YEAR}<br>Claude<br>Wrapped</div>
+    <div class="body a mt2" style="--d:.45s;max-width:70cqw">Every session, every prompt, and every late night with Claude, wrapped into one story.</div>
+    <div class="spacer"></div>
+    <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Let's go</button><button class="skip" id="skipBtn" hidden>Skip to my card</button></div>
+    <div class="small a mt2" style="--d:.9s">Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.</div>
+  </div>` });
+
+// 3. First prompt
+if (D.firstPrompt) {
+  const fp = D.firstPrompt;
+  add({ id: 'first', theme: 'ink', dur: 8000, energy: 1, html: () => `
+    ${shapes([{k:'caret',x:64,y:54,w:28,c:'#C8F43A',o:.9,r:8},{k:'half',x:60,y:90,w:52,c:'#E2653A',t:15}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Where it started</div>
+      <div class="h2 a mt1" style="--d:.2s">${dateLong(fp.date)}. Your first prompt of ${YEAR}${D.coverage && D.coverage.partial ? ' (as far back as your history goes)' : ''}:</div>
+      <div class="term a mt3" style="--d:.6s"><div class="top"><i></i><i></i><i></i></div><pre><span style="color:#E2653A">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
+      <div class="spacer"></div>
+      <div class="body a" style="--d:1.2s">${fp.project ? 'In <b class="nb">' + esc(fp.project) + '</b>. ' : ''}Everything after this started with that one line.</div>
+    </div>`,
+    enter(el) { const s = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text; const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
+      if (REDUCED) { out.textContent = s; return; }
+      setTimeout(() => { this._t = setInterval(() => { if (Player.paused) return; out.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(this._t); }, Math.max(18, Math.min(70, 1800 / s.length))); }, 900); } });
+}
+
+// 4. Days: twelve little wall calendars, with your biggest month called out
+{
+  const M = D.months || [];
+  const act = M.map((m, i) => ({ ...m, i })).filter(m => m.prompts > 0);
+  const peak = act.length >= 3 ? act.reduce((b, m) => (m.prompts > b.prompts ? m : b)) : null;
+  // A month still in progress isn't a fair comparison, so step back one.
+  const gen = D.generatedAt ? new Date(D.generatedAt) : null;
+  const inProgress = m => gen && gen.getFullYear() === YEAR && m.i === gen.getMonth();
+  const cmp = act.filter(m => !inProgress(m));
+  const first = cmp[0] || act[0], last = (cmp.length >= 2 ? cmp : act).at(-1), ratio = first && last ? last.prompts / Math.max(1, first.prompts) : 1;
+  const trend = !peak || D.coverage?.partial || first === last ? '' : ratio >= 1.5 ? `You used Claude ${ratio >= 10 ? fmt(ratio) : ratio.toFixed(1).replace(/\.0$/, '')}&times; more in ${MONTHS[last.i]} than in ${MONTHS[first.i]}.`
+    : ratio <= .6 ? `You came in hot in ${MONTHS[first.i]}, and kept it going all year.` : 'Steady all year. You and Claude found a rhythm.';
+  add({ id: 'days', theme: 'lime', dur: 9000, energy: 2, html: () => {
+    const vals = Object.values(D.heat || {}).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
+    const q1 = q(.25), q2 = q(.5), q3 = q(.8);
+    const col = v => !v ? 'rgba(22,20,18,.09)' : v <= q1 ? 'rgba(108,75,255,.35)' : v <= q2 ? 'rgba(108,75,255,.62)' : v <= q3 ? '#6C4BFF' : '#161412';
+    const months = MONTHS.map((mn, m) => { const fd = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
+      for (let i = 0; i < fd.getDay(); i++) cells.push('<i style="visibility:hidden"></i>');
+      for (let d = 1; d <= days; d++) { const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; cells.push(`<i style="background:${col((D.heat || {})[k] || 0)};--d:${(0.5 + m*0.1 + d*0.005).toFixed(3)}s"></i>`); }
+      const pk = peak && peak.i === m;
+      return `<div class="mon${pk ? ' peak' : ''}"><div class="mn">${mn.slice(0,3)}${pk ? ' &#9733;' : ''}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
+    return `<div class="content">
+      <div class="kicker a" style="--d:.1s">Showing up</div>
+      <div class="h1 a mt1" style="--d:.2s">You showed up on <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> days this year.</div>
+      ${peak ? `<div class="small a mt1" style="--d:.5s">Biggest month: <b>${MONTHS[peak.i]}</b>, ${plural(peak.prompts, 'prompt')}${peak.hours >= 1 ? ` in ${fmt(peak.hours)} hours` : ''}.</div>` : ''}
+      <div class="months mt3">${months}</div>
+      <div class="spacer"></div>
+      ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">Your longest streak: ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
+      ${trend ? `<div class="body a mt1" style="--d:2.6s">${trend}</div>` : ''}
+    </div>`; } });
+}
+
+// 5. Quiz (guess first, then reveal)
+{
+  const useHours = hours >= 5;
+  const actual = useHours ? hours : (T.prompts || 0);
+  const nice = n => { if (n < 10) return Math.max(1, Math.round(n)); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
+  let opts = [actual, nice(actual * 0.38), nice(actual * 2.6)];
+  if (new Set(opts).size < 3) opts = [actual, actual + 7, Math.max(1, Math.round(actual / 3))];
+  opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
+  add({ id: 'quiz', theme: 'violet', dur: 0, energy: 2, quiz: true, html: () => `
+    ${shapes([{k:'star',x:72,y:38,w:30,c:'#C8F43A',t:22,r:90},{k:'bracket',x:-16,y:30,w:34,c:'#FF7AB8',t:16}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Quick game</div>
+      <div class="h2 a mt1" style="--d:.2s">How many ${useHours ? 'hours do you think you spent with Claude' : 'prompts do you think you sent'} this year?</div>
+      <div class="spacer"></div>
+      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.5 + i*.15}s" data-right="${o.right}" data-v="${o.v}"><span>${fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
+      <div class="h3 mt2" id="quizMsg" style="min-height:8cqw" aria-live="polite"></div>
+    </div>`,
+    // Only says higher or lower, so the real number still lands as the next slide's reveal.
+    enter(el) { const hint = 'Tap your guess.'; el.querySelectorAll('.opt').forEach(b => { b.classList.remove('right', 'wrong', 'picked'); b.removeAttribute('aria-pressed'); b.disabled = false; b.querySelector('.mark').innerHTML = ''; b.onclick = (e) => {
+      e.stopPropagation(); if (el.dataset.done) return; el.dataset.done = 1; const ok = b.dataset.right === 'true';
+      el.querySelectorAll('.opt').forEach(x => { if (x !== b) x.classList.add('wrong'); });
+      b.setAttribute('aria-pressed', 'true');
+      if (ok) { b.classList.add('right'); b.querySelector('.mark').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'; }
+      else { b.classList.add('picked'); b.querySelector('.mark').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
+      el.querySelector('#quizMsg').textContent = ok ? 'Nailed it. You know yourself.' : +b.dataset.v < actual ? 'Higher than that.' : 'Lower than that.';
+      ok ? Music.sparkle() : Music.tap(); Player.resumeAfter(1700); }; }); delete el.dataset.done; el.querySelector('#quizMsg').textContent = hint; } });
+}
+
+// 6. Hours reveal
+add({ id: 'hours', theme: 'pink', dur: 8000, energy: 3, cue: 'impact', html: () => `
+  ${shapes([{k:'circle',x:30,y:26,w:100,c:'#FF9ECB',t:16},{k:'star',x:74,y:13,w:20,c:'#161412',r:90}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">Time well spent</div>
+    <div class="spacer"></div>
+    <div class="h2 a" style="--d:.2s">You spent</div>
+    <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(timeN))}cqw" data-count="${timeN}">0</div>
+    <div class="h2 a" style="--d:.5s">${timeU} with Claude.</div>
+    <div class="spacer"></div>
+    <div class="h3 a" style="--d:1.6s">That's ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? Math.round(hours / 8) + ' full workdays' : 'a solid start'}.</div>
+    ${T.claudeHours > hours * 1.15 ? `<div class="body a mt2" style="--d:2.2s">And because you ran sessions side by side, Claude itself logged <b>${fmt(T.claudeHours)} hours</b> of work for you.</div>` : ''}
+  </div>` });
+
+// 7. Prompts and words
+{
+  const novels = (T.claudeWords || 0) / 80000;
+  const nBooks = Math.max(1, Math.min(24, Math.round(novels))); // one shelf
+  const bookColors = ['#161412','#E2653A','#6C4BFF','#FFF6EA','#FF7AB8','#C8F43A','#0F3B2D'];
+  add({ id: 'words', theme: 'sky', dur: 8500, energy: 3, html: () => `
+    ${shapes([{k:'cursor',x:76,y:12,w:22,c:'#161412',o:.9,r:4}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">The conversation</div>
+      <div class="h1 a mt1" style="--d:.2s">You sent <span data-count="${T.prompts}">0</span> prompts.</div>
+      <div class="h2 a mt2" style="--d:1.2s">Claude wrote back ${short(T.claudeWords)} words.</div>
+      <div class="spacer"></div>
+      <div class="books" style="--n:${Math.max(nBooks, 10)}">${Array.from({ length: nBooks }, (_, i) => `<i style="height:${18 + (i*37)%14}cqw;background:${bookColors[i % bookColors.length]};--d:${(1.8 + i*0.06).toFixed(2)}s"></i>`).join('')}</div>
+      <div class="h3 a mt2" style="--d:2.4s">${novels >= 1 ? `That's about ${fmt(Math.round(novels))} ${Math.round(novels) === 1 ? "novel's" : "novels'"} worth of words.` : `That's ${fmt(T.claudeWords)} words, written just for you.`}</div>
+    </div>` });
+}
+
+// 8-9. Top model
+if (topModel) {
+  add({ id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
+    ${shapes([{k:'ring',x:37,y:47.2,w:26,c:'#FF7AB8',t:8,o:.6},{k:'ring',x:42,y:50,w:16,c:'#6C4BFF',t:10,o:.8}])}
+    <div class="content" style="justify-content:center;text-align:center">
+      <div class="kicker a" style="--d:.1s">Drumroll, please</div>
+      <div class="h2 a" style="--d:.1s">Out of every model you used this year,</div>
+      <div class="slot mt3" aria-hidden="true"><span></span></div>
+      <div class="h2 a mt3" style="--d:1.2s;color:#FF7AB8">one was your favorite.</div>
+    </div>`,
+    // A slot machine through every model you used, slowing down, landing on a question mark.
+    enter(el) { const names = D.models.map(m => m.name), out = el.querySelector('.slot span'); clearTimeout(this._t);
+      let gap = 70, n = 0; out.className = ''; out.textContent = '';
+      if (REDUCED) { out.textContent = '?'; return; }
+      const spin = () => { if (gap > 420) { out.textContent = '?'; out.className = 'land'; return; }
+        out.textContent = names[n++ % names.length]; out.className = ''; void out.offsetWidth; out.className = 'roll';
+        gap *= 1.14; this._t = setTimeout(spin, gap); };
+      this._t = setTimeout(spin, 450); } });
+  const others = D.models.slice(1, 5);
+  const maxShare = D.models[0].share || 1;
+  add({ id: 'model', theme: 'sun', dur: 9000, energy: 4, cue: 'impact', html: () => `
+    ${shapes([{k:'star',x:50,y:10,w:62,c:'#FFFFFF',t:26,r:120,o:.55},{k:'circle',x:76,y:36,w:26,c:'#6C4BFF'}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Your top model</div>
+      <div class="big pop" data-fitmax="44" style="--d:.25s;font-size:${bigSize(topModel.name.split(' ').reduce((a, w) => w.length > a.length ? w : a, ''), 40)}cqw;margin-top:4cqw;line-height:.86">${topModel.name.split(' ').map(esc).join('<br>')}</div>
+      <div class="h3 a mt2" style="--d:.8s">${pct(topModel.share)} of everything Claude did for you ran on ${esc(topModel.name)}.</div>
+      <div class="spacer"></div>
+      ${others.length ? `<div class="kicker a" style="--d:1.4s">The rest of your lineup</div>
+      <div class="rank mt1">${others.map((m, i) => `<div class="barrow a" style="--d:${1.5 + i*.15}s"><span class="lab">${i+2}. ${esc(m.name)}</span><span class="track" style="background:rgba(22,20,18,.1)"><span class="fill" data-w="${Math.max(4, m.share / maxShare * 100)}" style="background:#161412"></span></span><span class="val">${pct(m.share)}</span></div>`).join('')}</div>` : ''}
+    </div>` });
+}
+
+// 9b. Model journey: your go-to model, month by month
+{
+  const MB = D.modelByMonth || [];
+  const used = MB.map((n, i) => ({ n, i })).filter(x => x.n);
+  const names = [...new Set(used.map(x => x.n))];
+  if (used.length >= 2 && names.length >= 2 && used[0].n !== used.at(-1).n) {
+    const pal = [['#C8F43A','#161412'], ['#FF7AB8','#161412'], ['#FFF8EE','#161412'], ['#161412','#FFF8EE'], ['#FFC53D','#161412'], ['#55C6F5','#161412']];
+    const col = n => pal[names.indexOf(n) % pal.length][0], ink = n => pal[names.indexOf(n) % pal.length][1];
+    // Consecutive months on the same model make one era: one stripe, one label.
+    const eras = []; MB.forEach((n, i) => { const e = eras.at(-1); if (e && e.n === n) e.len++; else eras.push({ n, i, len: 1 }); });
+    const mon = i => MONTHS[i].slice(0, 3);
+    add({ id: 'journey', theme: 'violet', dur: 8500, energy: 3, html: () => `
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">Your model journey</div>
+        <div class="h2 a" style="--d:.2s">You started ${YEAR} on <span style="color:${col(used[0].n)}">${esc(used[0].n)}</span> and finished on <span style="color:${col(used.at(-1).n)}">${esc(used.at(-1).n)}</span>.</div>
+        <div class="h3 a mt2" style="--d:1s">${names.length === 2 ? 'Two eras, one year.' : `${fmt(names.length)} eras in one year. You kept up.`}</div>
+        <div class="eras bleed">${eras.map((e, k) => `<div class="era" style="flex:${e.len};background:${e.n ? col(e.n) : 'rgba(255,255,255,.1)'};color:${e.n ? ink(e.n) : 'inherit'};--d:${(.5 + k * .12).toFixed(2)}s">${e.n ? `<b class="fade" style="--d:${(1.1 + k * .12).toFixed(2)}s;font-size:${Math.min(12, 4.6 + e.len * 2.2).toFixed(1)}cqw">${esc(e.n)}</b>` : ''}<small class="fade" style="--d:${(1.2 + k * .12).toFixed(2)}s">${e.len > 1 ? `${mon(e.i)}&#8211;${mon(e.i + e.len - 1)}` : mon(e.i)}</small></div>`).join('')}</div>
+      </div>` });
+  }
+}
+
+// 10. Top projects
+if ((D.projects || []).length > 1) {
+  const [p1, ...rest] = D.projects;
+  add({ id: 'projects', theme: 'cream', dur: 8500, energy: 3, html: () => `
+    ${shapes([{k:'flower',x:-22,y:30,w:50,c:'#E2653A',t:20,o:.18}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Your top projects</div>
+      <div class="h2 a" style="--d:.2s">The places you kept coming back to.</div>
+      <div class="spacer"></div>
+      <div class="big a" data-fitmax="30" data-fitmin="11" style="--d:.45s;font-size:20cqw;line-height:.9;color:#C2491F">${esc(p1.name)}</div>
+      <div class="h3 a mt2" style="--d:.9s">#1 &#183; ${fmt(p1.hours)} hours &#183; ${plural(p1.sessions, 'session')}</div>
+      <div class="spacer"></div>
+      <div class="rank ruled">${rest.map((p, i) => `<div class="row slideL" style="--d:${1.1 + i*.13}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>${fmt(p.hours)} hours &#183; ${plural(p.prompts, 'prompt')}</small></span></div>`).join('')}</div>
+    </div>` });
+}
+
+// 10b. The Claude app (only with a claude.ai export)
+if (CH && CH.conversations) {
+  add({ id: 'chat', theme: 'cream', alt: 'sun', dur: 9000, energy: 3, html: () => `
+    ${shapes([{k:'caret',x:70,y:14,w:30,c:'#6C4BFF',t:18,r:6}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">In the Claude app</div>
+      <div class="h1 a mt1" style="--d:.2s">You started <span style="color:#6C4BFF">${fmt(CH.conversations)}</span> chats with Claude.</div>
+      <div class="tiles mt3">
+        <div class="tile pop" style="--d:.9s;background:#161412;color:#FFF6EA"><b data-count="${CH.messages}">0</b><span>messages back and forth</span></div>
+        ${CH.artifacts ? `<div class="tile pop" style="--d:1.05s;background:#E2653A;color:#161412"><b data-count="${CH.artifacts}">0</b><span>artifacts Claude made for you</span></div>` : ''}
+        ${CH.projects ? `<div class="tile pop" style="--d:1.2s;background:#6C4BFF;color:#FFF8EE"><b>${fmt(CH.projects)}</b><span>${CH.projects === 1 ? 'project' : 'projects'} you set up</span></div>` : ''}
+        ${CH.attachments ? `<div class="tile pop" style="--d:1.35s;background:#FFF6EA;color:#161412"><b data-count="${CH.attachments}">0</b><span>files you shared</span></div>` : ''}
+      </div>
+      <div class="spacer"></div>
+      ${CH.longest ? `<div class="h3 a" style="--d:1.9s">Your longest chat, "${esc(CH.longest.name)}", went ${fmt(CH.longest.messages)} messages deep.</div>` : ''}
+    </div>` });
+}
+
+// 11. Skills on repeat (or slash commands)
+{
+  const list = (D.skills || []).length ? D.skills : (D.slash || []);
+  if (list.length) {
+    add({ id: 'skills', theme: 'forest', dur: 8500, energy: 3, html: () => `
+      ${shapes([{k:'circle',x:74,y:88,w:48,c:'#A3F0C4',o:.25}])}
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">On repeat</div>
+        <div class="h2 a" style="--d:.2s">Your most-played ${(D.skills || []).length ? 'skills' : 'commands'}.</div>
+        <div class="band fade" style="margin-top:13cqw;--d:.5s;background:#FFC53D;color:#0F3B2D" aria-hidden="true">${marquee('/' + list[0].name)}</div>
+        <div class="h3 a mt3" style="--d:.9s"><span style="color:#FFC53D">#1</span> /${esc(list[0].name)}, played ${plural(list[0].count, 'time')}.</div>
+        <div class="spacer"></div>
+        <div class="rank">${list.slice(1, 5).map((s, i) => `<div class="row slideL" style="--d:${1.2 + i*.15}s"><span class="n" style="color:#FFC53D">${i+2}</span><span class="t"><b>/${esc(s.name)}</b><small>played ${plural(s.count, 'time')}</small></span></div>`).join('')}</div>
+        <div class="body a mt3" style="--d:2s">${list.length > 1 ? `You leaned on ${plural(list.length, (D.skills || []).length ? "different skill" : "different command")}, ${fmt(list.reduce((a, x) => a + (x.count || 0), 0))} plays in all.` : `/${esc(list[0].name)} was your song of the year.`}</div>
+      </div>` });
+  }
+}
+
+// 12. Tools, with the helper agents and connectors Claude brought along
+{
+  const AT = (D.agentTypes || []).slice(0, 4), MC = (D.mcp || []).slice(0, 6);
+  const nSub = T.subagents || 0;
+  const chipC = [['#FFF6EA','#161412'], ['#E2653A','#161412'], ['#6C4BFF','#FFF8EE'], ['#C8F43A','#161412'], ['#FF7AB8','#161412'], ['#55C6F5','#161412']];
+  const chips = MC.length ? `<div class="chips mt1">${MC.map((m, i) => `<span class="pop" style="--d:${(2 + i*.1).toFixed(2)}s;background:${chipC[i][0]};color:${chipC[i][1]}">${esc(m.name)}</span>`).join('')}</div>` : '';
+  const agentWord = n => plural(n, 'helper agent');
+  if ((D.tools || []).length) {
+    const tl = D.tools.slice(0, 5); const max = tl[0].count || 1;
+    const label = n => n === 'MCP' ? 'Connectors' : n === 'Task' || n === 'Agent' ? 'Helpers' : n;
+    // Plain words for what each tool does, so non-developers can follow.
+    const does = { Bash: 'running commands', Read: 'reading files', Edit: 'editing files', MultiEdit: 'editing files', Write: 'writing files', Grep: 'searching code', Glob: 'finding files',
+      WebFetch: 'reading the web', WebSearch: 'searching the web', Task: 'sending out helpers', Agent: 'sending out helpers', MCP: 'using your connectors', TodoWrite: 'keeping a to-do list', NotebookEdit: 'editing notebooks' };
+    // Each tool's name is set at a size that tracks how often Claude used it (area-true, via sqrt).
+    add({ id: 'tools', theme: 'ink', dur: 9000, energy: 3, html: () => `
+      ${shapes([{k:'bracket',x:78,y:42,w:20,c:'#6C4BFF',o:.9,t:16}])}
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">Claude's toolbox</div>
+        <div class="h2 a" style="--d:.2s">When in doubt, Claude reached for <span style="color:#C8F43A">${esc(label(tl[0].name))}</span>.</div>
+        <div class="spacer"></div>
+        <div class="tscale">${tl.map((t, i) => `<div class="slideL" style="--d:${(.6 + i*.12).toFixed(2)}s"><b class="big" data-fitw=".7" data-fitmax="${(5 + 19 * Math.sqrt(t.count / max)).toFixed(1)}" style="font-size:${(5 + 19 * Math.sqrt(t.count / max)).toFixed(1)}cqw;${i ? '' : 'color:#C8F43A'}">${esc(label(t.name))}</b><span>${short(t.count)}${does[t.name] ? `<br>${does[t.name]}` : ''}</span></div>`).join('')}</div>
+        <div class="spacer"></div>
+        ${nSub >= 5 ? `<div class="h3 a" style="--d:1.7s">It also sent out <span data-count="${nSub}">0</span> ${nSub === 1 ? 'helper agent' : 'helper agents'} to work alongside it.</div>` : ''}
+        ${MC.length ? `<div class="small a mt2" style="--d:1.9s;opacity:1;text-transform:uppercase;letter-spacing:.06em">${MC.length === 1 ? 'The connector you plugged in' : 'The connectors you plugged in'}</div>${chips}` : ''}
+      </div>` });
+  } else if (nSub >= 5 || MC.length) {
+    // No tool data (a chat-only build): the crew gets its own slide.
+    add({ id: 'crew', theme: 'sky', dur: 8500, energy: 3, html: () => `
+      <div class="content center">
+        <div class="kicker a" style="--d:.1s">Your crew</div>
+        <div class="spacer"></div>
+        ${nSub >= 5 ? `<div class="big a" style="--d:.3s;font-size:${bigSize(fmt(nSub), 34)}cqw" data-fitmax="44">${fmt(nSub)}</div>
+        <div class="h2 a" style="--d:.5s">helper agents went to work for you.</div>
+        ${AT.length ? `<div class="duo mt3">${AT.map((a, i) => `<div class="pop" style="--d:${(1 + i*.12).toFixed(2)}s"><b${i ? '' : ' style="color:#161412"'}>${short(a.count)}</b><small>${esc(a.name === 'general-purpose' ? 'General purpose' : a.name)}</small></div>`).join('')}</div>` : ''}`
+        : `<div class="h1 a" style="--d:.2s">You plugged Claude into ${plural(MC.length, 'connector')}.</div>`}
+        <div class="spacer"></div>
+        ${chips}
+      </div>` });
+  }
+}
+
+// 12c. Shipped
+if ((T.commits || 0) + (T.filesTouched || 0) > 0) {
+  const tiles = [
+    { v: T.commits, l: T.commits === 1 ? 'commit' : 'commits', bg: '#161412', fg: '#C8F43A' },
+    { v: T.pushes, l: T.pushes === 1 ? 'time your code went up' : 'times your code went up', bg: '#6C4BFF', fg: '#FFF8EE' },
+    { v: T.filesTouched, l: T.filesTouched === 1 ? 'file created or edited' : 'files created or edited', bg: '#FFF6EA', fg: '#161412' },
+    { v: T.linesWritten, l: 'lines Claude wrote', bg: '#E2653A', fg: '#161412' },
+  ].filter(t => t.v > 0);
+  const web = (T.webSearches || 0) + (T.webFetches || 0);
+  add({ id: 'shipped', theme: 'lime', dur: 8500, energy: 3, html: () => `
+    ${shapes([{k:'diff',x:80,y:75.5,w:14,c:'#6C4BFF',t:22,o:.9}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Shipped</div>
+      <div class="h1 a" style="--d:.2s">Claude didn't just talk. <span style="color:#6C4BFF">You shipped.</span></div>
+      <div class="spacer"></div>
+      <div class="stats">${tiles.map((t, i) => `<div class="stat slideL" style="--d:${(.7 + i*.15).toFixed(2)}s"><b data-count="${t.v}" style="font-size:${t.v > 99999 ? 13 : 15}cqw">0</b><span>${t.l}</span></div>`).join('')}</div>
+      <div class="spacer"></div>
+      ${web ? `<div class="h3 a" style="--d:1.8s">Along the way, Claude searched the web ${plural(T.webSearches || 0, 'time')} and read ${plural(T.webFetches || 0, 'page')}.</div>`
+        : T.planMode ? `<div class="h3 a" style="--d:1.8s">And you planned first ${plural(T.planMode, 'time')}. Measure twice, cut once.</div>` : ''}
+    </div>` });
+}
+
+// 13. Use cases ("genres"), and the languages it was all written in
+if ((D.useCases || []).length || (D.langs || []).length) {
+  const uc = (D.useCases || []).filter(u => u.name !== 'Everything else').slice(0, 6);
+  const top1 = uc[0] || (D.useCases || [])[0];
+  const L = (D.langs || []).slice(0, 6);
+  const cols = ['#161412', '#6C4BFF', '#E2653A', '#FFF6EA', '#0F3B2D', '#55C6F5'];
+  const fg = ['#FF7AB8', '#FFF8EE', '#161412', '#161412', '#A3F0C4', '#161412'];
+  const lc = [['#161412','#FFF6EA'], ['#FFF6EA','#161412'], ['#6C4BFF','#FFF8EE'], ['#C8F43A','#161412'], ['#0F3B2D','#A3F0C4'], ['#FFC53D','#161412']];
+  // simple circle packing, then centred on its own bounding box
+  const W = 84, H = L.length ? 78 : 96; let circles = [];
+  const tot = uc.reduce((a, u) => a + u.share, 0) || 1;
+  for (let scale = 1.0; scale > .3; scale -= .05) {
+    circles = []; let ok = true;
+    uc.forEach((u, i) => { if (!ok) return; const r = Math.max(8.5, Math.sqrt(u.share / tot) * (L.length ? 42 : 46) * scale); let best = null;
+      for (let a = 0; a < 6000 && !best; a++) { const ang = a * .23, rad = a * .012; const x = W/2 + Math.cos(ang) * rad, y = H/2 + Math.sin(ang) * rad;
+        if (x - r < 0 || x + r > W || y - r < 0 || y + r > H) continue;
+        if (circles.every(c => Math.hypot(c.x - x, c.y - y) >= c.r + r + 1)) best = { x, y, r }; }
+      if (best) circles.push({ ...best, u, i }); else ok = false; });
+    if (ok) break; }
+  const bx0 = Math.min(...circles.map(c => c.x - c.r)), bx1 = Math.max(...circles.map(c => c.x + c.r));
+  const by0 = Math.min(...circles.map(c => c.y - c.r)), by1 = Math.max(...circles.map(c => c.y + c.r));
+  const dx = (W - (bx1 - bx0)) / 2 - bx0, bh = by1 - by0;
+  add({ id: 'usecases', theme: 'pink', dur: 9000, energy: 3, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Your genres</div>
+      ${top1 ? `<div class="h2 a mt1" style="--d:.2s">You came to Claude for ${plural((D.useCases || []).length, 'kind')} of work. Mostly ${esc(top1.name.toLowerCase())}.</div>` : ''}
+      <div class="spacer"></div>
+      ${circles.length ? `<div style="position:relative;width:${W}cqw;height:${bh.toFixed(1)}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${(c.x - c.r + dx).toFixed(2)}cqw;top:${(c.y - c.r - by0).toFixed(2)}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.5cqw"><div><div style="font-weight:800;font-size:${Math.max(3.2, c.r/3.2)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:700;font-size:${Math.max(2.8, c.r/7)}cqw;line-height:1.1;margin-top:.6cqw">${esc(c.u.name)}</div></div></div>`).join('')}</div>` : ''}
+      <div class="spacer"></div>
+      ${L.length ? `<div class="h3 a" style="--d:1.6s">Mostly written in <b>${esc(L[0].name)}</b>.</div>
+      <div class="chips mt2">${L.map((l, i) => `<span class="pop" style="--d:${(1.8 + i*.08).toFixed(2)}s;background:${lc[i][0]};color:${lc[i][1]}">${esc(l.name)} <small>${pct(l.share)}</small></span>`).join('')}</div>` : ''}
+    </div>` });
+}
+
+// 15. Claude clock
+{
+  const H = D.clock?.hours || []; const mx = Math.max(1, ...H); const ph = D.clock?.peakHour ?? 12;
+  const wd = D.weekdays || []; const topDay = wd.length ? DAYS[wd.indexOf(Math.max(...wd))] : null;
+  const bars = H.map((v, h) => { const a = (h / 24) * Math.PI * 2 - Math.PI / 2; const r0 = 22, r1 = 22 + (v / mx) * 24;
+    return `<line x1="${50 + r0*Math.cos(a)}" y1="${50 + r0*Math.sin(a)}" x2="${50 + r1*Math.cos(a)}" y2="${50 + r1*Math.sin(a)}" stroke="${h === ph ? '#FF7AB8' : '#F3EEE3'}" stroke-width="3.4" stroke-linecap="round" class="pop" style="--d:${(.6 + h*.04).toFixed(2)}s;transform-origin:50px 50px"/>`; }).join('');
+  add({ id: 'clock', theme: 'night', dur: 8000, energy: 2, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Your Claude clock</div>
+      <div class="h1 a mt1" style="--d:.2s">You're ${/^[aeiou]/i.test(D.clock?.label || 'Builder') ? 'an' : 'a'} <span style="color:#FF7AB8">${esc(D.clock?.label || 'Builder')}</span>.</div>
+      <svg viewBox="0 0 100 100" class="mt2" style="width:78cqw;align-self:center;overflow:visible">${bars}
+        <text x="50" y="47" text-anchor="middle" fill="#F3EEE3" style="font:800 7px var(--display)">${esc(D.clock?.peakLabel || '')}</text>
+        <text x="50" y="56" text-anchor="middle" fill="#F3EEE3" opacity=".8" style="font:600 3.6px var(--mono)">PEAK HOUR</text>
+        ${[['12a',50,1.5],['6a',99,51],['12p',50,100],['6p',1,51]].map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#F3EEE3" opacity=".8" style="font:600 4.2px var(--mono)">${t}</text>`).join('')}
+      </svg>
+      <div class="spacer"></div>
+      ${topDay ? `<div class="h3 a" style="--d:1.8s">Your busiest day of the week: ${topDay}.</div>` : ''}
+      ${D.latestNight && D.latestNight.late >= 19 * 60 ? `<div class="body a mt1" style="--d:2.3s;opacity:.85">Latest you were still going: <b style="color:#FF7AB8">${esc(D.latestNight.time)}</b> on ${dateLong(D.latestNight.date)}.</div>` : ''}
+    </div>` });
+}
+
+// 16. Biggest day
+if (D.biggestDay) {
+  const b = D.biggestDay, ls = D.longestSession;
+  const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes/60)} hours ${ls.minutes % 60} minutes` : `${ls.minutes} minutes`) : null;
+  add({ id: 'bigday', theme: 'orange', dur: 8500, energy: 3, html: () => `
+    ${shapes([{k:'cursor',x:84,y:66,w:12,c:'#161412',t:20,o:.7}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Your biggest day</div>
+      <div class="big a" data-fitmax="46" style="--d:.3s;font-size:30cqw;color:#161412">${MONTHS[dt(b.date).getMonth()].slice(0, 3)} ${dt(b.date).getDate()}</div>
+      <div class="h2 a" style="--d:.55s">A ${DAYS[dt(b.date).getDay()]}. You and Claude went all in.</div>
+      <div class="spacer"></div>
+      <div class="trio a" style="--d:1s">
+        <div><b data-count="${b.prompts}">0</b><small>prompts</small></div>
+        <div><b>${fmt(b.sessions)}</b><small>${sessWord}</small></div>
+        ${b.claudeHours ? `<div><b>${b.claudeHours}</b><small>hours of Claude work</small></div>` : `<div><b>${b.hours || 0}</b><small>hours</small></div>`}
+      </div>
+      <div class="spacer"></div>
+      ${b.claudeHours && b.hours && b.claudeHours > b.hours * 1.2 ? `<div class="body a" style="--d:1.6s">All packed into ${fmt(b.hours)} real hours, because Claude worked in parallel.</div>` : ''}
+      ${lsTxt ? `<div class="h3 a mt2" style="--d:1.9s">Your longest session ran ${lsTxt}${ls.project ? ' in <span class="nb">' + esc(ls.project) + '</span>' : ''}.</div>` : ''}
+    </div>` });
+}
+
+// 17. Prompter ID: how old your prompts sound, plus the receipts (the little things Claude kept count of)
+{
+  const pr = D.prompter, r = D.receipts || {};
+  // Facts, best first. Each has a weight so the funniest one with real numbers wins a line on the card.
+  const facts = [
+    r.absolutelyRight > 0 && { v: 1e9, t: `Claude said "You're absolutely right" ${plural(r.absolutelyRight, 'time')}` },
+    pr?.lowercase >= 10 && { v: pr.lowercase, t: `${fmt(pr.lowercase)} prompts in all lowercase` },
+    pr?.slang >= 5 && { v: pr.slang * 2, t: `${fmt(pr.slang)} "bro", "rn" and "lol"s` },
+    r.please >= 5 && { v: r.please * 2, t: `${plural(r.please, 'please')}. Claude noticed.` },
+    r.thanks >= 5 && { v: r.thanks * 1.5, t: `${plural(r.thanks, 'thank you', 'thank yous')}. Manners.` },
+    r.interrupts >= 5 && { v: r.interrupts * 1.5, t: `${fmt(r.interrupts)} times you stopped Claude mid-answer` },
+    r.pushback >= 5 && { v: r.pushback * 1.2, t: `${fmt(r.pushback)} times you told Claude it was wrong` },
+    (pr?.swears || r.swears) >= 3 && { v: (pr?.swears || r.swears) * 3, t: `${fmt(pr?.swears || r.swears)} swears (Claude forgives you)` },
+    (pr?.allCaps || r.allCaps) >= 3 && { v: (pr?.allCaps || r.allCaps) * 4, t: `${fmt(pr?.allCaps || r.allCaps)} prompts in ALL CAPS` },
+    pr?.questions >= 10 && { v: pr.questions * .5, t: `${fmt(pr.questions)} questions asked` },
+  ].filter(Boolean).sort((a, b) => b.v - a.v).slice(0, 4);
+  const initial = (firstName || 'Y')[0].toUpperCase();
+  if (pr) add({ id: 'prompter', theme: 'sky', dur: 10500, energy: 3, html: () => `
+    ${shapes([{k:'caret',x:72,y:18,w:24,c:'#161412',o:.85,t:18,r:6}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Prompting age</div>
+      <div class="big pop" data-fitmax="40" style="--d:.3s;font-size:30cqw;color:#161412">${pr.age}</div>
+      <div class="h2 a" style="--d:.55s">That's how old your prompts sound.</div>
+      <div class="spacer"></div>
+      <div class="idcard pop" style="--d:1s">
+        <div class="strip"><span>Prompter ID</span><span style="opacity:.6">${esc(pr.id)}</span></div>
+        <div class="idbody">
+          <div class="face">${esc(initial)}</div>
+          <div class="fields">
+            <div style="grid-column:span 2"><small>Style</small><b>${esc(pr.style)}</b></div>
+            <div><small>Avg prompt</small><b>${plural(pr.avgWords || 0, 'word')}</b></div>
+            ${T.longestPromptWords >= 50 ? `<div><small>Longest</small><b>${plural(T.longestPromptWords, 'word')}</b></div>` : ''}
+          </div>
+        </div>
+        <ul>${facts.map((f, i) => `<li class="a" style="--d:${(1.5 + i*.18).toFixed(2)}s">${esc(f.t)}</li>`).join('')}</ul>
+        <div class="stamp" style="--d:2.4s">VERIFIED</div>
+      </div>
+      <div class="h3 a mt2" style="--d:2.7s">${esc(pr.quip)}</div>
+    </div>` });
+  else if (facts.length) {
+    // No prompter data: the receipts still get a slide, four at most.
+    const tc = [['#161412','#C8F43A'],['#FFF6EA','#161412'],['#E2653A','#161412'],['#FF7AB8','#161412']];
+    add({ id: 'receipts', theme: 'violet', dur: 9000, energy: 3, html: () => `
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">The receipts</div>
+        <div class="h2 a mt1" style="--d:.2s">Claude kept count of the little things.</div>
+        <div class="spacer"></div>
+        <div class="rank">${facts.map((f, i) => `<div class="tile pop" style="--d:${.5 + i*.2}s;background:${tc[i][0]};color:${tc[i][1]};min-height:0"><span style="font-size:4.6cqw">${esc(f.t)}</span></div>`).join('')}</div>
+      </div>` });
+  }
+}
+
+// 18. Tokens (and what they'd have cost)
+// A friendly round number near the real one: "almost $35,000" for $34,800, "over $30,000" for $31,200.
+function roughMoney(usd) {
+  if (usd < 20) return `$${fmt(usd)}`;
+  const steps = [1, 1.2, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 7.5, 8, 9, 10];
+  const p = Math.pow(10, Math.floor(Math.log10(usd)));
+  const up = steps.map(s => s * p).find(v => v >= usd), down = [...steps].reverse().map(s => s * p).find(v => v <= usd);
+  if (up === usd || down === usd) return `$${fmt(usd)}`;
+  return usd >= up * .93 ? `almost $${fmt(up)}` : `over $${fmt(down)}`;
+}
+// Highest price tier the money clears. Generic things, never brands.
+const BUYS = [[0, 'a really good cup of coffee'], [12, 'a burrito with extra guac'], [30, 'a large pizza for the whole team'], [70, 'a brand new video game'],
+  [180, 'a pair of really nice sneakers'], [450, 'a brand new game console'], [900, 'a brand new phone'], [2000, 'a brand new laptop'], [4000, 'a two-week trip to Japan'],
+  [9000, 'a decent used car'], [18000, 'a brand new motorcycle'], [28000, 'a brand new car'], [55000, 'a brand new pickup truck'], [110000, 'a luxury sports car'],
+  [300000, 'a whole house in plenty of towns'], [1000000, 'a small private island']];
+const buyFor = usd => BUYS.filter(b => usd >= b[0]).at(-1)[1];
+function tokenCompare(tokens) {
+  const words = tokens * .75, HP = 1084000, WIKI = 4.7e9, NOVEL = 90000;
+  if (words >= WIKI * 1.5) return `That's like reading all of English Wikipedia ${fmt(Math.round(words / WIKI))} times.`;
+  if (words >= WIKI * .8) return `That's roughly all of English Wikipedia.`;
+  if (words >= HP * 2) return `That's like reading the whole Harry Potter series ${fmt(Math.round(words / HP))} times.`;
+  if (words >= NOVEL * 2) return `That's about ${fmt(Math.round(words / NOVEL))} novels' worth of reading.`;
+  return `That's about ${fmt(Math.round(words))} words' worth of reading.`;
+}
+if ((T.tokens || 0) > 0) {
+  const tk = short(T.tokens);
+  // What the tokens actually were. On ink, the biggest slice becomes a sun-coloured floor.
+  const parts = [
+    { v: T.cacheRead, l: 'Re-read from memory', c: '#FFC53D', on: '#161412' },
+    { v: T.cacheWrite, l: 'Saved to memory', c: '#6C4BFF', on: '#FFF8EE' },
+    { v: T.input, l: 'Brand new input', c: '#E2653A', on: '#161412' },
+    { v: T.output, l: 'Written by Claude', c: '#FFF6EA', on: '#161412' },
+  ].filter(p => p.v > 0);
+  const tot = parts.reduce((a, p) => a + p.v, 0) || 1;
+  const pctFine = x => x >= .01 ? pct(x) : x >= .001 ? (x * 100).toFixed(1) + '%' : 'less than 0.1%';
+  const order = [...parts].sort((a, b) => b.v - a.v), lead = order[0], leadShare = lead ? lead.v / tot : 0;
+  const leadSay = { 'Re-read from memory': 'was Claude re-reading what it already knew', 'Saved to memory': 'was Claude saving context to come back to', 'Brand new input': 'was brand new input from you and your files', 'Written by Claude': 'was Claude writing' };
+  add({ id: 'tokens', theme: 'ink', dur: 10000, energy: 4, html: () => `
+        <div class="content">
+      <div class="kicker a" style="--d:.1s">The token count</div>
+      <div class="big a" data-fitmax="44" style="--d:.3s;color:#FFC53D;font-size:${bigSize(tk, 40)}cqw">${tk}</div>
+      <div class="h2 a" style="--d:.55s">tokens went back and forth between you and Claude.</div>
+      <div class="body a mt2" style="--d:1.1s">${tokenCompare(T.tokens)}${T.output && lead && lead.l !== 'Written by Claude' ? ` Only ${pctFine(T.output / tot)} of it was Claude writing.` : ''}</div>
+      ${parts.length >= 2 ? `<div class="mix bleed">
+        ${order.map((p, i) => `<i style="flex:${p.v};background:${p.c};--d:${(1.3 + i*.08).toFixed(2)}s"></i>`).join('')}
+        ${leadShare >= .6 ? `<div class="lead" style="color:${lead.on}"><b class="big a" data-fitmax="34" style="--d:1.9s;font-size:28cqw">${pctFine(leadShare)}</b><small class="a" style="--d:2.1s">${leadSay[lead.l]}</small></div>` : ''}
+      </div>
+      ${leadShare < .6 ? `<div class="legend mt2">${order.map((p, i) => `<div class="slideL" style="--d:${(1.6 + i*.1).toFixed(2)}s"><i style="background:${p.c}"></i><b>${p.l}</b><span>${pctFine(p.v / tot)}</span></div>`).join('')}</div>` : ''}` : ''}
+    </div>` });
+}
+
+// 19. Top percent: a crowd of 100 people (1,000 under 1%), and you're one of the few lit up. The money lives here too.
+if (D.value?.topPct != null) {
+  const tp = D.value.topPct, N = tp >= 1 ? 100 : 1000, lit = Math.max(1, Math.round(tp * N / 100));
+  const usd = D.value?.usd || 0, saved = D.value?.cacheSaved || 0;
+  let seed = 11; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647; // fixed seed: same crowd every replay
+  const on = new Set(); while (on.size < lit) on.add(Math.floor(rand() * N));
+  const onList = [...on], cols0 = N > 100 ? 40 : 10, me = onList.find(i => Math.floor(i / cols0) >= 2) ?? onList[0]; // "you" sits clear of the headline
+  add({ id: 'toppct', theme: 'violet', dur: 10000, energy: 4, cue: 'impact', html: () => `
+    <div class="content center">
+      <div class="kicker a" style="--d:.1s">How you stack up</div>
+      <div class="big a" data-fitmax="44" style="--d:.3s;color:#C8F43A;font-size:30cqw">Top ${tp}%</div>
+      <div class="h2 a" style="--d:.55s">of Claude Code users.</div>
+      <div class="spacer"></div>
+      <div class="crowd mt3${N > 100 ? ' dense' : ''}" aria-hidden="true">${Array.from({ length: N }, (_, i) => { const cols = N > 100 ? 40 : 10, d = (.8 + (i % cols) * (N > 100 ? .008 : .03) + Math.floor(i / cols) * (N > 100 ? .012 : .03)).toFixed(2);
+        return on.has(i) ? `<i class="on${i === me ? ' me' : ''}" style="--d:${d}s;--dl:${(1.8 + onList.indexOf(i) * .12).toFixed(2)}s"></i>` : `<i style="--d:${d}s"></i>`; }).join('')}</div>
+      <div class="spacer"></div>
+      ${usd > 0 ? `<div class="h3 a" style="--d:2.2s">At API prices, that's ${roughMoney(usd)}. Enough for ${buyFor(usd)}.</div>` : ''}
+      <div class="foot a" style="--d:2.6s">Each dot is one in ${fmt(N)} users. Estimated from your token counts at Anthropic's list prices, against its published benchmark (about $13 a day on average). On a subscription, this isn't what you paid.${saved >= 1 && usd > 0 ? ` Prompt caching kept it down: without it, about $${short(usd + saved)}.` : ''}</div>
+    </div>` });
+}
+
+// 19b. Then vs now (only when last year's Wrapped is on this computer)
+if (D.lastYear) {
+  const L = D.lastYear;
+  const rows = [
+    { l: 'Hours with Claude', a: L.activeHours, b: T.activeHours, f: fmt },
+    { l: 'Prompts', a: L.prompts, b: T.prompts, f: fmt },
+    { l: 'Days active', a: L.activeDays, b: T.activeDays, f: fmt },
+    { l: 'Tokens', a: L.tokens, b: T.tokens, f: short },
+  ].filter(r => r.a > 0 && r.b > 0);
+  const mult = r => { const x = r.b / r.a; return x >= 10 ? fmt(x) + '&times;' : x >= 1.05 ? x.toFixed(1).replace(/\.0$/, '') + '&times;' : x > .95 ? 'same' : '-' + Math.round((1 - x) * 100) + '%'; };
+  // Headline on hours (or prompts): tokens swing too wildly to stand for the whole year.
+  const best = rows.find(r => r.l === 'Hours with Claude') || rows.find(r => r.l === 'Prompts') || rows[0];
+  const rc = [['#161412','#FFF6EA','#C8F43A'], ['#FFF6EA','#161412','#C2491F'], ['#161412','#FFF6EA','#C8F43A'], ['#FFF6EA','#161412','#C2491F']];
+  if (rows.length) add({ id: 'thenvsnow', theme: 'orange', alt: 'violet', dur: 9000, energy: 3, html: () => `
+    ${shapes([{k:'diff',x:80,y:74,w:14,c:'#FFF6EA',o:.7,t:18}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">${L.year} vs ${YEAR}</div>
+      <div class="h1 a mt1" style="--d:.2s">${best && best.b > best.a ? `You came back <span style="color:#161412">${mult(best)}</span> bigger.` : 'Another year in the books.'}</div>
+      <div class="vs mt3">${rows.map((r, i) => `<div class="slideL" style="--d:${(.7 + i*.15).toFixed(2)}s;background:${rc[i][0]};color:${rc[i][1]}"><span><b>${r.l}</b><small>${r.f(r.a)} in ${L.year} &#8594; ${r.f(r.b)} in ${YEAR}</small></span><strong style="color:${rc[i][2]}">${mult(r)}</strong></div>`).join('')}</div>
+      <div class="spacer"></div>
+      ${L.personality ? `<div class="h3 a" style="--d:1.9s">Last year you were ${esc(L.personality)}. Let's see who you are now.</div>` : ''}
+    </div>` });
+}
+
+// 20-21. Personality
+{
+  const p = D.personality || {};
+  add({ id: 'persona-tease', theme: 'night', dur: 4200, energy: 2, cue: 'riser', html: () => `
+    ${shapes([{k:'bracket',x:-14,y:74,w:42,c:'#6C4BFF',t:10,o:.8},{k:'cursor',x:78,y:70,w:18,c:'#FF7AB8',o:.85}])}
+    <div class="content" style="justify-content:center">
+      <div class="kicker a" style="--d:.1s">One last thing</div>
+      <div class="h1 a" style="--d:.3s">Claude figured out your personality.</div>
+      ${(p.legend || []).length ? `<div class="decode mt3" aria-hidden="true">${p.legend.map(() => '<b>?</b>').join('')}</div>` : ''}
+    </div>`,
+    // Your four-letter code decodes one letter at a time; the next slide names it.
+    enter(el) { const tiles = [...el.querySelectorAll('.decode b')], code = (p.legend || []).map(l => l.letter), AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      clearInterval(this._t); tiles.forEach(t => { t.textContent = '?'; t.classList.remove('lock'); }); if (!tiles.length) return;
+      if (REDUCED) { tiles.forEach((t, i) => { t.textContent = code[i]; t.classList.add('lock'); }); return; }
+      const t0 = performance.now(), lockAt = i => 1500 + i * 520;
+      this._t = setInterval(() => { if (Player.paused) return; const dt = performance.now() - t0; if (dt < 900) return;
+        tiles.forEach((t, i) => { if (t.classList.contains('lock')) return;
+          if (dt >= lockAt(i)) { t.textContent = code[i]; t.classList.add('lock'); Music.tap(); } else t.textContent = AZ[Math.floor(Math.random() * 26)]; });
+        if (tiles.every(t => t.classList.contains('lock'))) clearInterval(this._t); }, 60); } });
+  // The persona's own colours, snapped to the palette so they sit with every other slide.
+  const c1 = toPal(p.colors?.[0] || '#6C4BFF'), c2 = toPal(p.colors?.[1] || '#FF7AB8');
+  // Just the name, the line, and the code. The colour lives in the bottom of the slide, away from the text.
+  add({ id: 'persona', theme: 'ink', dur: 9000, energy: 4, cue: 'impact', bg: c1, html: () => `
+    <div class="aura"><i style="width:96cqw;height:96cqw;left:-30cqw;top:112cqw;background:${c1}"></i><i style="width:84cqw;height:84cqw;right:-34cqw;top:94cqw;background:${c2};animation-delay:-3s"></i></div>
+    <div class="content" style="color:#FFF6EA">
+      <div class="kicker a" style="--d:.1s">Your Claude personality</div>
+      <div class="big slam" style="--d:.35s;font-size:20cqw;line-height:.84;font-variation-settings:'wdth' 78" data-fitmax="27">${esc(p.name || 'The Builder').split(' ').join('<br>')}</div>
+      <div class="h3 a mt2" style="--d:1.3s">${esc(p.tagline || '')}</div>
+      <div class="code mt3">${(p.legend || []).map((l, i) => `<div class="pop" style="--d:${1.8 + i*.15}s"><b>${l.letter}</b><small>${esc(l.word)}</small></div>`).join('')}</div>
+      ${p.runnerUp ? `<div class="small a mt3" style="--d:2.6s;opacity:.9">Runner-up: ${esc(p.runnerUp)}</div>` : ''}
+    </div>` });
+}
+
+// 21b. Outro: the music drops back after the personality peak, a chime, and a goodbye before the card.
+// Orange, so it also sits between the ink persona and the ink card.
+add({ id: 'outro', theme: 'orange', dur: 6500, energy: 1, cue: 'sparkle', html: () => `
+  ${shapes([{k:'bracket',x:-12,y:12,w:40,c:'#161412',t:20,o:.85},{k:'circle',x:62,y:100,w:64,c:'#FF8E5E',t:16}])}
+  <div class="content center">
+    <div class="kicker a" style="--d:.1s">That's a wrap</div>
+    <div class="spacer"></div>
+    <div class="h2 a" style="--d:.2s">That was your</div>
+    <div class="big a" data-fitmax="56" style="--d:.4s;font-size:40cqw;color:#161412">${YEAR}</div>
+    <div class="h2 a" style="--d:.6s">with Claude${firstName ? ', ' + esc(firstName) : ''}.</div>
+    <div class="small a mt3" style="--d:1.2s;opacity:1;text-transform:uppercase;letter-spacing:.06em">${fmt(timeN)} ${timeU} &#183; ${plural(T.prompts || 0, 'prompt')} &#183; ${plural(T.activeDays || 0, 'day')}</div>
+    <div class="spacer"></div>
+    <div class="h1 a" style="--d:1.8s">See you next year.</div>
+  </div>` });
+
+// 22. Summary share card
+add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s;text-align:center">Your ${YEAR} Claude Wrapped</div>
+    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Your Claude Wrapped summary card">
+    <div class="swatches" id="swatches"></div>
+    <div class="actions"><button id="saveBtn">Save image</button><button class="ghost" id="shareBtn">Share</button><button class="link" id="replayBtn">Replay</button><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+    ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.</div>` : ''}
+    <div class="presented">Presented by <img src="${LOGO_DARK}" alt="AIS"></div>
+    <div class="unofficial">An unofficial fan project. Not affiliated with Anthropic or Spotify. <button class="how" id="howBtn" aria-haspopup="dialog">How this was counted</button></div>
+  </div>
+  <div class="sheet" id="howSheet" role="dialog" aria-modal="true" aria-labelledby="howT" hidden>
+    <div class="sheetin">
+      <div class="h3" id="howT">How this was counted</div>
+      <dl>
+        <dt>Hours</dt><dd>Time you and Claude were actively working, with breaks over 10 minutes cut. Sessions running side by side count once.</dd>
+        ${T.tokens ? "<dt>Tokens and value</dt><dd>Token counts from your Claude Code history, priced at Anthropic's list prices. That isn't what a subscription costs.</dd>" : ''}
+        ${D.value?.topPct != null ? "<dt>Top percent</dt><dd>An estimate against Anthropic's published average of about $13 a day of Claude Code.</dd>" : ''}
+        ${D.prompter ? '<dt>Prompting age</dt><dd>A playful score from how you write: lowercase and slang read younger, please and long prompts read older.</dd>' : ''}
+        <dt>Personality</dt><dd>Built from when you worked, how much, and what you worked on.</dd>
+        <dt>Privacy</dt><dd>Everything was read from your history on this computer, and nothing left it. Your card never shows your prompts or project names.</dd>
+      </dl>
+      <button class="close" id="howClose">Got it</button>
+    </div>
+  </div>`,
+  enter(el) { Card.mount(el);
+    const sh = el.querySelector('#howSheet'), open = el.querySelector('#howBtn'), close = el.querySelector('#howClose');
+    const set = on => { sh.hidden = !on; (on ? close : open).focus({ preventScroll: true }); };
+    open.onclick = e => { e.stopPropagation(); set(true); }; close.onclick = e => { e.stopPropagation(); set(false); };
+    sh.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); set(false); } };
+    sh.hidden = true; } });
+
+/* ============================== share card (canvas, 1080x1920) ============================== */
+const Card = (() => {
+  const THEMES = [
+    { name: 'orange', bg: '#E2653A', fg: '#161412', panel: '#161412', pfg: '#FFF6EA', ac: '#FFF6EA', logo: 'light' },
+    { name: 'violet', bg: '#6C4BFF', fg: '#FFF8EE', panel: '#C8F43A', pfg: '#161412', ac: '#C8F43A', logo: 'dark' },
+    { name: 'ink',    bg: '#161412', fg: '#F3EEE3', panel: '#E2653A', pfg: '#161412', ac: '#FFC53D', logo: 'dark' },
+    { name: 'pink',   bg: '#FF7AB8', fg: '#161412', panel: '#161412', pfg: '#FF7AB8', ac: '#161412', logo: 'light' },
+  ];
+  let theme = 0, blob = null;
+  const imgs = {}; const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  async function draw() {
+    const th = THEMES[theme]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    try { await document.fonts.load('800 100px "Bricolage Grotesque"'); await document.fonts.load('800 condensed 100px "Bricolage Grotesque"'); await document.fonts.load('700 30px "JetBrains Mono"'); } catch {}
+    imgs.dark ||= await load(LOGO_DARK); imgs.light ||= await load(LOGO_LIGHT);
+    const F = (w, s, fam = 'Bricolage Grotesque', st = 'normal') => `${w} ${st} ${s}px "${fam}", Arial, sans-serif`;
+    const C = s => F(800, s, 'Bricolage Grotesque', 'condensed');
+    const M = (w, s) => F(w, s, 'JetBrains Mono');
+    const fit = (txt, w, max, min, weight = 800) => { let s = max; x.font = F(weight, s); while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(weight, s); } return s; };
+    const ell = (txt, w) => { if (x.measureText(txt).width <= w) return txt; while (txt.length > 1 && x.measureText(txt + '...').width > w) txt = txt.slice(0, -1); return txt + '...'; };
+    const fitC = (txt, w, max, min) => { let s = max; x.font = C(s); while (s > min && x.measureText(txt).width > w) { s -= 4; x.font = C(s); } return s; };
+    const track = s => { x.letterSpacing = `${-Math.round(s * .03)}px`; };
+    const untrack = () => { x.letterSpacing = '0px'; };
+    const rule = (y) => { x.globalAlpha = .25; x.fillRect(80, y, 920, 3); x.globalAlpha = 1; };
+    x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
+    // decorative cut-paper shapes, kept in the top-right corner
+    x.fillStyle = th.panel; x.globalAlpha = .9; x.beginPath(); x.arc(1000, 140, 170, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = th.ac !== th.panel ? th.ac : th.pfg; x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 54 + 12 * Math.sin(a * 6); x.lineTo(1000 + r * Math.cos(a), 140 + r * Math.sin(a)); } x.fill();
+    // header
+    x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(`CLAUDE WRAPPED ${YEAR}`, 80, 120);
+    const nm = firstName ? `${firstName}'s year` : 'My year'; x.font = C(88); track(88); x.fillText(ell(nm, 700), 80, 214); x.fillText('with Claude', 80, 300); untrack();
+    // the hero: personality name, as large as two lines allow
+    const TOOL_LABEL = { Bash: 'Terminal', Read: 'Reading files', Edit: 'Editing files', MultiEdit: 'Editing files', Write: 'Writing files', Grep: 'Code search', Glob: 'File search', WebFetch: 'The web', WebSearch: 'Web search', Task: 'Helper agents', Agent: 'Helper agents', MCP: 'Connectors', TodoWrite: 'To-do lists' };
+    const p = D.personality || {}; const pname = p.name || 'The Builder'; const legend = (p.legend || []).slice(0, 4);
+    const PX = 70, PY = 360, PW = 940, IN = 50, TW = PW - IN * 2, chipH = legend.length ? 150 : 0;
+    const wrap = (txt, w) => { const out = []; let line = ''; for (const wd of txt.split(/\s+/)) { const t = line ? line + ' ' + wd : wd; if (line && x.measureText(t).width > w) { out.push(line); line = wd; } else line = t; } if (line) out.push(line); return out; };
+    const bottomOf = (ns, n) => { const last = PY + 110 + ns * .78 + (n - 1) * ns * .9; return { last, chipY: last + ns * .12 + 36, end: chipH ? last + ns * .12 + 36 + chipH + IN : last + ns * .2 + IN }; };
+    let ns = 220, lines;
+    for (;; ns -= 4) { x.font = C(ns); track(ns); lines = wrap(pname, TW); const n = Math.min(lines.length, 2);
+      const fits = lines.length <= 2 && lines.every(l => x.measureText(l).width <= TW); untrack();
+      if ((fits && bottomOf(ns, n).end <= 1090) || ns <= 72) break; }
+    const nl = Math.min(lines.length, 2), geo = bottomOf(ns, nl);
+    x.fillStyle = th.panel; roundRect(x, PX, PY, PW, geo.end - PY, 44); x.fill();
+    x.fillStyle = th.pfg; x.font = M(700, 30); x.fillText('MY CLAUDE PERSONALITY', PX + IN, PY + 74);
+    x.font = C(ns); track(ns);
+    for (let i = 0; i < nl; i++) x.fillText(i === 1 && lines.length > 2 ? ell(lines.slice(1).join(' '), TW) : lines[i], PX + IN, PY + 110 + ns * .78 + i * ns * .9);
+    untrack();
+    if (chipH) { const gap = 20, cw = (TW - gap * (legend.length - 1)) / legend.length;
+      legend.forEach((l, i) => { const cx = PX + IN + i * (cw + gap), word = String(l.word || '').toUpperCase();
+        x.fillStyle = th.pfg; x.globalAlpha = .14; roundRect(x, cx, geo.chipY, cw, chipH, 26); x.fill(); x.globalAlpha = 1;
+        x.font = C(92); x.fillText(l.letter || '', cx + 24, geo.chipY + 92);
+        let ws = 26; x.font = M(700, ws); while (ws > 18 && x.measureText(word).width > cw - 40) { ws--; x.font = M(700, ws); } x.fillText(word, cx + 24, geo.chipY + chipH - 24); }); }
+    // the numbers: one hero stat, then three across
+    const stats = [[fmt(timeN), timeU + ' with Claude'], T.tokens ? [short(T.tokens), 'tokens'] : [fmt(T.prompts), 'prompts sent'], [fmt(T.activeDays), 'days active'],
+      D.value?.topPct != null ? [`Top ${D.value.topPct}%`, 'of Claude Code users'] : T.tokens ? [fmt(T.prompts), 'prompts sent'] : [fmt(T.chats || T.sessions), CH ? 'chats' : 'sessions']];
+    { const [v, l] = stats[0], hs = fitC(v, 920, 210, 100), blockH = hs * .74 + 62, top = geo.end + Math.max(40, (1398 - geo.end - blockH) / 2), base = top + hs * .74;
+      x.fillStyle = th.ac; x.font = C(hs); track(hs); x.fillText(v, 74, base); untrack();
+      x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(l.toUpperCase(), 80, base + 52); }
+    rule(1398);
+    { const cw = 920 / 3; stats.slice(1).forEach(([v, l], i) => { const sx = 80 + i * cw + (i ? 30 : 0), w = cw - (i ? 40 : 10);
+        if (i) { x.globalAlpha = .25; x.fillRect(80 + i * cw, 1430, 3, 126); x.globalAlpha = 1; }
+        const vs = fitC(v, w, 84, 44); x.font = C(vs); track(vs); x.fillText(v, sx, 1500); untrack();
+        const lab = l.toUpperCase(); x.font = M(700, 26);
+        if (x.measureText(lab).width <= w) x.fillText(lab, sx, 1544);
+        else { const words = lab.split(' '); let a = words.shift(); while (words.length && x.measureText(a + ' ' + words[0]).width <= w) a += ' ' + words.shift(); x.fillText(a, sx, 1544); x.fillText(ell(words.join(' '), w), sx, 1576); } }); }
+    rule(1604);
+    // two favourites, generic names only
+    { const genre = (D.useCases || []).find(u => u.name !== 'Everything else')?.name;
+      const sk = (D.skills || [])[0] ? ['TOP SKILL', '/' + D.skills[0].name] : (D.slash || [])[0] ? ['TOP COMMAND', '/' + D.slash[0].name] : (D.tools || [])[0] ? ['TOP TOOL', TOOL_LABEL[D.tools[0].name] || D.tools[0].name] : null;
+      const cells = [(D.models || [])[0] ? ['TOP MODEL', D.models[0].name] : genre ? ['TOP GENRE', genre] : null, sk || (genre && (D.models || [])[0] ? ['TOP GENRE', genre] : CH ? ['IN THE CLAUDE APP', plural(CH.conversations, 'chat')] : null)].filter(Boolean);
+      cells.forEach(([t, v], i) => { const sx = 80 + i * 480; x.font = M(700, 26); x.fillText(t, sx, 1656); x.font = C(58); track(58); x.fillText(ell(v, 430), sx, 1720); untrack(); }); }
+    // footer: presented by AIS
+    rule(1770);
+    x.font = M(700, 26); x.fillText('PRESENTED BY', 80, 1846);
+    const logo = th.logo === 'dark' ? imgs.dark : imgs.light; if (logo) { const h = 62, w = logo.width * h / logo.height; x.drawImage(logo, 300, 1802, w, h); }
+    x.textAlign = 'right'; x.font = M(700, 26); x.fillText('/claude-wrapped', 1000, 1846); x.textAlign = 'left';
+    return c;
+  }
+  function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  async function render(el) {
+    const btns = [el.querySelector('#saveBtn'), el.querySelector('#shareBtn')];
+    if (!blob) { btns[0].textContent = 'Making your card…'; btns.forEach(b => b.disabled = true); }
+    const c = await draw(); blob = await new Promise(r => c.toBlob(r, 'image/png')); const img = el.querySelector('#cardImg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob);
+    btns[0].textContent = 'Save image'; btns.forEach(b => b.disabled = false); }
+  return {
+    mount(el) {
+      const sw = el.querySelector('#swatches');
+      sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} card" aria-pressed="${i === theme}"></button>`).join('');
+      sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => { z.classList.toggle('on', z === b); z.setAttribute('aria-pressed', String(z === b)); }); render(el); Music.tap(); });
+      const toast = msg => { const t = el.querySelector('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); };
+      const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+      el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; save(); toast('Saved to your downloads.'); Music.tap(); };
+      el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `My ${YEAR} Claude Wrapped`, text: `My ${YEAR} Claude Wrapped. Make yours with /claude-wrapped` }); toast('Shared.'); } catch (err) { if (err && err.name === 'AbortError') return; save(); toast("Couldn't share, so we saved it instead."); } }
+        else { save(); toast('No share sheet here, so we saved it.'); } };
+      el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
+      render(el);
+    },
+  };
+})();
+
+/* ============================== player ============================== */
+const Player = (() => {
+  const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars');
+  let idx = 0, t0 = 0, elapsed = 0, paused = false, raf = 0, holdTimer = 0, held = false, started = false, waitUntil = 0;
+  // Optional slides can leave two same-coloured slides side by side. A slide with an alt theme takes it when that happens.
+  S.forEach((s, i) => { if (i && s.alt && S[i - 1].theme === s.theme) s.theme = s.alt; });
+  // The story reads in six chapters. One bar per chapter; cover and summary sit outside them.
+  const CHAP = { first: 0, days: 0, quiz: 0, hours: 0, words: 0, 'model-tease': 1, model: 1, journey: 1,
+    projects: 2, chat: 2, skills: 2, tools: 2, crew: 2, shipped: 2, usecases: 2, clock: 3, bigday: 3, prompter: 3, receipts: 3,
+    tokens: 4, toppct: 4, thenvsnow: 4, 'persona-tease': 5, persona: 5, outro: 5 };
+  let lastCh = 0; S.forEach(s => { s.ch = s.id === 'cover' || s.id === 'summary' ? -1 : CHAP[s.id] ?? lastCh; if (s.ch >= 0) lastCh = s.ch; });
+  const chapters = [...new Set(S.map(s => s.ch).filter(c => c >= 0))].map(c => S.map((s, i) => s.ch === c ? i : -1).filter(i => i >= 0));
+  host.innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${S.length}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}${P[s.theme].mute ? ';--mute:' + P[s.theme].mute : ''}">${s.html()}</section>`).join('');
+  barsEl.innerHTML = chapters.map(() => '<div class="bar"><i></i></div>').join('');
+  const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let origin = null, leaveTimer = 0, hitTimer = 0;
+  const SLAM_COUNT = 800; // a slammed number counts up fast, so the impact can land on the real value
+  const KEY = 'cw-at-' + S.length, seen = (() => { try { return localStorage.getItem('cw-seen') === '1'; } catch { return false; } })();
+  const remember = (k) => { try { localStorage.setItem(k, '1'); } catch {} };
+  const resumeAt = (() => { try { const v = +sessionStorage.getItem(KEY); return v > 1 && v < S.length ? v : 0; } catch { return 0; } })();
+
+  // Split a headline into words so each one can rise out of its own line. Counters stay whole.
+  function splitWords(root) {
+    let i = 0;
+    const word = node => { const w = document.createElement('span'), inner = document.createElement('span'); w.className = 'w'; inner.style.setProperty('--i', i++); inner.appendChild(node); w.appendChild(inner); return w; };
+    const walk = el => [...el.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; frag.appendChild(/^\s+$/.test(p) ? document.createTextNode(p) : word(document.createTextNode(p))); });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') {
+        if (n.hasAttribute('data-count')) { const ph = document.createComment(''); n.replaceWith(ph); ph.replaceWith(word(n)); } else walk(n);
+      }
+    });
+    walk(root);
+  }
+  // Build-time pass over every slide: the section label moves up into the top bar,
+  // headlines get word reveals, and the one big number gets the slam entrance.
+  slides.forEach((el, i) => {
+    const k = S[i].id !== 'cover' && el.querySelector('.content > .kicker:first-child');
+    if (k) { S[i].label = k.textContent.trim(); k.remove(); }
+    el.querySelectorAll('.h1.a, .h2.a').forEach(h => { h.classList.replace('a', 'words'); splitWords(h); });
+    el.querySelectorAll('.big.a, .big.pop').forEach(b => { b.classList.remove('a', 'pop'); b.classList.add('slam'); });
+  });
+
+  // Size each .big so its widest line fills the column (data-fitmax caps it in cqw, data-fitw narrows the target).
+  function fitBig(el) {
+    el.querySelectorAll('.big:not([data-fitted])').forEach(b => {
+      const box = b.parentElement, avail = box.clientWidth * (+b.dataset.fitw || 1) * .96, unit = stage.clientWidth / 100;
+      if (!avail || !unit) return;
+      const m = document.createElement('span'); m.className = 'big';
+      m.style.cssText = b.style.cssText + ';position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;display:inline-block;width:auto;margin:0;animation:none;opacity:0';
+      box.appendChild(m);
+      let w = 0; (b.dataset.count != null ? [fmt(+b.dataset.count)] : b.innerHTML.split(/<br\s*\/?>/i)).forEach(l => { m.innerHTML = l; w = Math.max(w, m.getBoundingClientRect().width); });
+      const px = parseFloat(getComputedStyle(m).fontSize); m.remove();
+      if (!w) return;
+      let size = Math.min(+b.dataset.fitmax || 72, px * avail / w / unit);
+      if (b.dataset.fitmin && size < +b.dataset.fitmin) { size = +b.dataset.fitmin; b.style.overflowWrap = 'anywhere'; } // very long names wrap instead of shrinking to nothing
+      b.style.fontSize = size.toFixed(2) + 'cqw';
+      if (document.fonts.check('800 10px "Bricolage Grotesque"')) b.dataset.fitted = 1; // otherwise refit once the webfont arrives
+    });
+  }
+
+  document.fonts.addEventListener('loadingdone', () => { slides.forEach(x => x.querySelectorAll('.big[data-fitted]').forEach(b => delete b.dataset.fitted)); fitBig(slides[idx]); });
+
+  // Impact cue: the hit sound, a light burst and a stage punch, timed to when the big number lands.
+  function hit(el, s) {
+    const target = el.querySelector('.slam');
+    // A counting number gets the hit when it lands on its final value, not halfway up.
+    const at = target ? (parseFloat(target.style.getPropertyValue('--d')) || 0) + (target.hasAttribute('data-count') && !reduced ? SLAM_COUNT / 1000 : .3) : .35;
+    clearTimeout(hitTimer);
+    hitTimer = setTimeout(() => {
+      if (S[idx] !== s) return;
+      Music.impact();
+      if (reduced) return;
+      const f = $('#flash'), r = stage.getBoundingClientRect();
+      if (target) { const t = target.getBoundingClientRect(); f.style.setProperty('--fy', ((t.top + t.height / 2 - r.top) / r.height * 100).toFixed(1) + '%'); }
+      f.classList.remove('go'); stage.classList.remove('punch'); void f.offsetWidth; f.classList.add('go'); stage.classList.add('punch');
+    }, at * 1000);
+  }
+
+  function countUp(el) {
+    el.querySelectorAll('[data-count]').forEach(n => { const to = +n.dataset.count || 0; if (reduced) { n.textContent = fmt(to); return; } const delay = parseFloat(getComputedStyle(n).animationDelay) || parseFloat(getComputedStyle(n.closest('.a,.pop,.slam,.slideL,.w > span') || n).animationDelay) || 0;
+      const dur = n.classList.contains('slam') ? SLAM_COUNT : 1400, st = performance.now() + delay * 1000; n.textContent = '0';
+      const step = now => { const k = Math.min(1, Math.max(0, (now - st) / dur)); const e = 1 - Math.pow(1 - k, 4); n.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); });
+  }
+  // Each chapter's bar fills across its own slides; the summary shows every bar full.
+  function setFills(k) {
+    const c = S[idx].ch, last = S[idx].id === 'summary';
+    chapters.forEach((list, j) => {
+      const pos = list.indexOf(idx);
+      const w = last || (c >= 0 && j < chapters.findIndex(l => l.includes(idx))) ? 1 : pos >= 0 ? (pos + k) / list.length : 0;
+      fills[j].style.width = (w * 100).toFixed(2) + '%';
+    });
+  }
+  // The hold beat: once a slide has landed, its hero numbers pulse on every other beat of the song,
+  // so a slide that's still reading never goes dead. Off under reduced motion; frozen while paused.
+  let holds = [], holdT = 0;
+  const BEAT = 60 / 116;
+  function holdBeat(el, s) {
+    holds.forEach(a => a.cancel()); holds = []; clearTimeout(holdT);
+    if (reduced || !s.dur || !started) return;
+    holdT = setTimeout(() => {
+      if (S[idx] !== s) return;
+      const wait = (Music.toBeat() ?? 0) * 1000;
+      el.querySelectorAll('.slam, .trio b, .duo b, .stat b, .crowd i.me').forEach(t => {
+        const amp = t.matches('.crowd i') ? 1.35 : 1.035;
+        holds.push(t.animate([{ scale: 1 }, { scale: amp, offset: .08 }, { scale: 1, offset: .5 }, { scale: 1 }], { duration: BEAT * 2000, delay: wait, iterations: Infinity, easing: 'cubic-bezier(.2,.7,.3,1)' }));
+      });
+      if (paused || held) holds.forEach(a => a.pause());
+    }, 1900);
+  }
+  const holdPlay = on => holds.forEach(a => on ? a.play() : a.pause());
+  function fillBars(el) { el.querySelectorAll('[data-w]').forEach(f => { f.style.width = '0'; setTimeout(() => f.style.width = f.dataset.w + '%', 700); }); }
+
+  function show(i, from) {
+    const was = idx;
+    idx = Math.max(0, Math.min(S.length - 1, i));
+    const s = S[idx], el = slides[idx];
+    // The wipe grows from the tap point, or from the edge you're heading toward.
+    const o = from || (idx === was ? { x: 50, y: 50 } : idx > was ? { x: 100, y: 50 } : { x: 0, y: 50 });
+    el.style.setProperty('--ox', o.x.toFixed(1) + '%'); el.style.setProperty('--oy', o.y.toFixed(1) + '%');
+    slides.forEach((x, j) => {
+      x.classList.toggle('leaving', j === was && j !== idx);
+      if (j !== idx) x.classList.remove('active');
+      x.inert = j !== idx; x.setAttribute('aria-hidden', String(j !== idx));
+    });
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    clearTimeout(leaveTimer); leaveTimer = setTimeout(() => slides.forEach((x, j) => j !== idx && x.classList.remove('leaving')), 850);
+    const bl = $('#brandline'), label = s.label || 'Claude Wrapped';
+    if (bl.textContent !== label) { bl.innerHTML = `<span>${esc(label)}</span>`; bl.classList.remove('swap'); void bl.offsetWidth; bl.classList.add('swap'); }
+    fitBig(el);
+    const pal = P[s.theme];
+    stage.style.color = pal.fg; $('#chrome').style.color = pal.mute || pal.fg; $('#chrome').style.setProperty('--pill-fg', pal.bg); barsEl.style.color = pal.fg;
+    $('#backdrop').style.background = `radial-gradient(circle at 30% 30%, ${s.bg || pal.bg}, transparent 60%), radial-gradient(circle at 70% 70%, ${pal.ac}, transparent 55%)`;
+    setFills(0);
+    elapsed = 0; t0 = performance.now(); waitUntil = 0;
+    if (s.enter) s.enter(el);
+    countUp(el); fillBars(el); holdBeat(el, s);
+    if (started) { Music.setEnergy(s.energy); if (s.cue === 'riser') Music.riser(s.dur / 1000 - .2); if (s.cue === 'impact') hit(el, s); if (s.cue === 'sparkle') { clearTimeout(hitTimer); hitTimer = setTimeout(() => S[idx] === s && Music.sparkle(), 750); } }
+    $('#chrome').style.visibility = barsEl.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    // The share card has nothing to pause; every bar reads full there.
+    $('#btnPause').hidden = s.id === 'summary';
+    // Screen readers hear each slide's headline as it arrives.
+    const head = el.querySelector('.h1, .h2, .big, .kicker'); $('#sr').textContent = started && head ? head.textContent.replace(/s+/g, ' ').trim() : '';
+    if (started) { try { idx > 1 && s.id !== 'summary' ? sessionStorage.setItem(KEY, idx) : sessionStorage.removeItem(KEY); } catch {} }
+    if (s.id === 'summary') remember('cw-seen');
+    if (started && idx === 1 && !hinted) { hinted = true; try { if (!localStorage.getItem('cw-hint')) { remember('cw-hint'); const h = $('#hint'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); } } catch {} }
+  }
+  let hinted = false;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const s = S[idx];
+    if (paused || held || !started) { t0 = now - elapsed; return; }
+    if (s.quiz) { if (waitUntil && now >= waitUntil) next(); return; }
+    if (!s.dur) return;
+    elapsed = now - t0;
+    setFills(Math.min(1, elapsed / s.dur));
+    if (elapsed >= s.dur) next();
+  }
+  function next(from) { if (S[idx].quiz && !slides[idx].dataset.done) return; /* the quiz waits for a guess */ if (idx < S.length - 1) show(idx + 1, from); }
+  function prev(from) { show(idx - 1 < 1 && started ? 1 : idx - 1, from); }
+  function setPaused(p) { paused = p; stage.classList.toggle('paused', p); const b = $('#btnPause'); b.setAttribute('aria-label', p ? 'Play' : 'Pause'); b.setAttribute('aria-pressed', String(p));
+    $('#icoPause').innerHTML = p ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; p ? Music.suspend() : Music.resume(); holdPlay(!p); }
+  function begin(at) { if (started) return; started = true; if (!MUTED_START) Music.start(); updateSound(); show(at || resumeAt || 1); }
+  // Sound shows its state in the glyph itself (a struck-through speaker when muted), not just a dimmed icon.
+  const SOUND_ON = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>';
+  const SOUND_OFF = '<path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 8.5l6 7m0-7l-6 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  function updateSound() { const on = Music.on, b = $('#btnSound'); $('#icoSound').innerHTML = on ? SOUND_ON : SOUND_OFF; b.setAttribute('aria-label', on ? 'Mute music' : 'Play music'); b.setAttribute('aria-pressed', String(!on)); }
+
+  // input: tap left third = back, rest = next, press and hold = pause. Buttons keep their own clicks.
+  let downAt = null;
+  const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) { Music.resume(); holdPlay(true); } return true; } return false; };
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, .sheet') || !started) { downAt = null; return; }
+    downAt = { x: e.clientX, y: e.clientY }; held = false; clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Music.suspend(); holdPlay(false); }, 260);
+  });
+  stage.addEventListener('pointerup', e => {
+    clearTimeout(holdTimer);
+    if (!downAt) return; const d = downAt; downAt = null;
+    if (release()) return;
+    const r = stage.getBoundingClientRect(); const back = d.x - r.left < r.width * .3;
+    const from = { x: (d.x - r.left) / r.width * 100, y: (d.y - r.top) / r.height * 100 };
+    Music.tap(); back ? prev(from) : next(from);
+  });
+  stage.addEventListener('pointerleave', () => { clearTimeout(holdTimer); downAt = null; release(); });
+  $('#navPrev').onclick = () => started && prev(); $('#navNext').onclick = () => started ? next() : begin();
+  $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
+  $('#btnSound').onclick = e => { e.stopPropagation(); Music.toggle(); updateSound(); };
+  document.addEventListener('keydown', e => {
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return; // let focused buttons click
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); started ? next() : begin(); }
+    if (e.key === 'ArrowLeft') started && prev();
+    if (e.key === 'End' && started) show(S.length - 1);
+    if (e.key === 'Home' && started) show(1);
+    if (e.key === 'p') setPaused(!paused);
+    if (e.key === 'm') { Music.toggle(); updateSound(); }
+  });
+  // A hidden tab stops the clock: the slide picks up where it was, instead of skipping ahead on return.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else { t0 = performance.now() - elapsed; if (!paused) Music.resume(); } });
+
+  show(0);
+  document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  // Back for another look: a chip on the cover jumps straight to the card. A reload mid-story picks up where you were.
+  { const sk = $('#skipBtn'); if (sk) { if (seen) { sk.hidden = false; sk.onclick = e => { e.stopPropagation(); begin(S.length - 1); }; } }
+    if (resumeAt) $('#startBtn').lastChild.textContent = 'Pick up where you left off'; }
+  raf = requestAnimationFrame(loop);
+  return { go: i => { if (!started) begin(); show(i); }, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, get paused() { return paused || held; }, count: S.length };
+})();
+</script>
+</body>
+</html>

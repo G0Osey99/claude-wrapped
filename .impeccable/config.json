@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "assets/template.html"
+        ],
+        "createdAt": "2026-12-08T04:44:13.347Z",
+        "reason": "agent decision: skills-slide band is decorative (aria-hidden), repeats one skill name that the h3 below states in full, and stops under prefers-reduced-motion"
+      }
+    ]
+  }
+}
