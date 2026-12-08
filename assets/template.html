@@ -167,6 +167,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .actions button.ghost{background:transparent;color:#fff;border:.5cqw solid rgba(255,255,255,.6)}
 .actions button.link{flex:0 0 auto;background:none;color:#FFF6EA;padding:3.9cqw 1.6cqw;text-decoration:underline;text-underline-offset:.7cqw;font-weight:700}
 .actions button[disabled]{opacity:.55;cursor:progress}
+.repo{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.5cqw;position:relative;z-index:35;display:inline-block;padding:1.4cqw 0;margin:-1.4cqw 0}
 .how{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:.5cqw;position:relative;z-index:35;padding:1.6cqw .4cqw;margin:-1.6cqw 0}
 .sheet{position:absolute;inset:0;z-index:60;background:rgba(10,9,8,.6);display:flex;align-items:flex-end}
 .sheet[hidden]{display:none}
@@ -184,7 +185,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
 .start svg{width:5cqw;height:5cqw;fill:currentColor}
 .traits{display:grid;gap:2.2cqw}.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}.trait span:last-child{text-align:right}.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
-.ring{position:absolute;width:150cqw;height:150cqw;right:-80cqw;bottom:-72cqw;animation:spin 40s linear infinite}
+.ring{position:absolute;width:150cqw;height:150cqw;right:-94cqw;bottom:-72cqw;animation:spin 40s linear infinite}
 .ring text{font:800 7.4px var(--display);letter-spacing:1.4px;text-transform:uppercase}
 .books{display:grid;grid-template-columns:repeat(var(--n,18),1fr);align-items:end;gap:2cqw .8cqw;border-bottom:1cqw solid #161412}
 .books i{width:100%;border-radius:.8cqw .8cqw .3cqw .3cqw;opacity:0;transform:translateY(-60cqw)}
@@ -432,9 +433,15 @@ function marquee(text, n = 4) { const half = `<span>${Array.from({ length: n }, 
 //   3  the full groove: electric-piano chords, claps, fills, sidechain pump
 //   4  the peak: doubled melody, extra percussion, crashes
 // wrapped.mjs --music <file> swaps all of this for the person's own track.
+// The public demo (scripts/build-demo.mjs) sets window.WRAPPED_REPO, which adds "make your own" links. A personal Wrapped has none.
+const REPO = typeof window.WRAPPED_REPO === 'string' && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(window.WRAPPED_REPO) ? window.WRAPPED_REPO : null;
 const CUSTOM_MUSIC = (s => s.startsWith('data:audio') ? s : null)("__CUSTOM_MUSIC__");
 
-function MusicEngine(ctx, out) {
+// The song and the sound effects are kept apart: the song plays into its own bus, which dips
+// whenever an effect fires; the effects have their own voices, reverb and output, and never reuse
+// the song's drums, so a reveal reads as a separate sound on top of the music, not more music.
+function MusicEngine(ctx, master, sfxOut = master) {
+  const out = ctx.createGain(); out.connect(master); // the song bus
   const BPM = 116, SPB = 60 / BPM / 4, SWING = SPB * .14;
   const f = n => 440 * Math.pow(2, (n - 69) / 12);
   const rnd = Math.random, vel = () => .85 + rnd() * .15;
@@ -449,6 +456,12 @@ function MusicEngine(ctx, out) {
   conv.buffer = ib; const verbIn = ctx.createGain(); const vg = ctx.createGain(); vg.gain.value = .26; verbIn.connect(conv); conv.connect(vg); vg.connect(out);
   const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 3; const fb = ctx.createGain(); fb.gain.value = .28; const dg = ctx.createGain(); dg.gain.value = .16;
   const delayIn = ctx.createGain(); delayIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(tone);
+  // effects reverb: shorter and brighter than the song's, so the two never smear together
+  const sConv = ctx.createConvolver(); { const n = ctx.sampleRate * 1.1, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); } sConv.buffer = b; }
+  const sVerb = ctx.createGain(), sVg = ctx.createGain(); sVg.gain.value = .3; sVerb.connect(sConv); sConv.connect(sVg); sVg.connect(sfxOut);
+  let quietUntil = 0;
+  // Duck the song: down to `depth` fast, hold, then back up.
+  const duck = (t, depth, hold, rel) => { const g = out.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(depth, t, .025); g.setTargetAtTime(1, t + hold, rel); };
   const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
   const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
@@ -536,7 +549,7 @@ function MusicEngine(ctx, out) {
     const E = energy; if (E <= 0) return;
     const bar = Math.floor(s / 16), i = s % 16, ph = Math.floor(bar / 4) % FORM.length, p = FORM[ph], bi = bar % 4, pi = bi * 16 + i;
     const [root, ch] = CH[PROG[p][bi]];
-    const tt = t + (i % 2 ? SWING : 0), fill = E >= 3 && bi === 3;
+    const tt = t + (i % 2 ? SWING : 0), fill = E >= 3 && bi === 3, clear = t < quietUntil; // clear: an impact owns this moment
 
     if (i === 0) pad(t, ch, 16 * SPB, E >= 3 ? .022 : E === 2 ? .045 : .055);
     if (E >= 3 && (bi % 2 ? [0, 6, 11] : [0, 6, 10]).includes(i)) keys(tt, ch, i === 0 ? 1 : .7);
@@ -554,11 +567,11 @@ function MusicEngine(ctx, out) {
     }
 
     if (E === 2) {
-      if (i === 0 || i === 8 || (i === 10 && bi % 2)) kick(t, i === 10 ? .6 : .85);
+      if (!clear && (i === 0 || i === 8 || (i === 10 && bi % 2))) kick(t, i === 10 ? .6 : .85);
       if (i === 12) clap(t, .45);
       if (i % 4 === 2) hat(tt, .55 * vel());
     } else if (E >= 3) {
-      if (i % 4 === 0) kick(t);
+      if (i % 4 === 0 && !clear) kick(t);
       if (i === 14 && bi === 1) kick(t, .45);
       if (i === 4 || (i === 12 && !fill)) clap(t, vel());
       if (fill && i >= 12) snare(tt, .45 + (i - 12) * .18);
@@ -569,26 +582,39 @@ function MusicEngine(ctx, out) {
         if (i % 4 !== 2) hat(tt, (i % 2 ? .35 : .55) * vel());
         if (bi % 2 && (i === 7 || i === 11)) tom(tt, i === 7 ? 50 : 45, .5);
       }
-      if (pi === 0 && (E >= 4 || ph % 2 === 0)) crash(t, E >= 4 ? 1 : .6);
+      if (pi === 0 && !clear && (E >= 4 || ph % 2 === 0)) crash(t, E >= 4 ? 1 : .6);
     }
   }
 
   return {
     SPB, get energy() { return energy; }, schedule,
     setEnergy(e, at) { energy = e; tone.frequency.setTargetAtTime(CUT[Math.max(0, Math.min(4, e))], at, .5); },
+    // Riser: a filtered-noise sweep and a rising tone, no drums. The song eases down under it.
     riser(t, dur) {
-      const s = noiseSrc(t, dur), bp = filt('bandpass', 300, 3), g = ctx.createGain();
-      bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(6000, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .05);
-      s.connect(bp); bp.connect(g); g.connect(out);
-      for (let k = 0; k < dur / .25; k++) { const at = t + dur - (k * k * .02 + k * .05); if (at > t) snare(at, .15 + .5 * (1 - k / (dur / .25))); }
+      const s = noiseSrc(t, dur), bp = filt('bandpass', 400, 2.5), g = ctx.createGain();
+      bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(5000, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .06);
+      s.connect(bp); bp.connect(g); g.connect(sfxOut); g.connect(sVerb);
+      const o = osc('sine', 220, t, t + dur + .1), og = ctx.createGain(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + dur);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(.035, t + dur); og.gain.linearRampToValueAtTime(0, t + dur + .06); o.connect(og); og.connect(sfxOut);
+      const g2 = out.gain; g2.cancelScheduledValues(t); g2.setValueAtTime(g2.value, t); g2.linearRampToValueAtTime(.55, t + dur); g2.setTargetAtTime(1, t + dur + .05, .25);
     },
+    // Impact: a sub drop, a short snap and one bright chord stab. The song ducks hard and skips
+    // its own kick and crash for that moment, so there's exactly one hit.
     impact(t) {
-      kick(t, 1.3, .8); crash(t, 1.3);
-      [65, 69, 72, 77].forEach((n, i) => bell(t + i * .07, n, .9));
+      duck(t, .3, .3, .35); quietUntil = t + .35;
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(36, t + .5);
+      env(g, t, .003, .9, .75); o.connect(g); g.connect(sfxOut); o.start(t); o.stop(t + .9);
+      const n = noiseSrc(t, .08), hp = filt('highpass', 1800), ng = ctx.createGain(); env(ng, t, .001, .22, .06); n.connect(hp); hp.connect(ng); ng.connect(sfxOut); ng.connect(sVerb);
+      const lp = filt('lowpass', 6000, .7), sg = ctx.createGain(); lp.frequency.setValueAtTime(6000, t); lp.frequency.exponentialRampToValueAtTime(900, t + .9);
+      env(sg, t, .004, .07, 1.1); lp.connect(sg); sg.connect(sfxOut); sg.connect(sVerb);
+      [65, 72, 77, 81].forEach(m => { const v = osc('triangle', f(m), t, t + 1.3); v.connect(lp); });
     },
-    sparkle(t) { [72, 76, 79, 84].forEach((n, i) => bell(t + i * .09, n, .7)); },
-    tap(t) { const o = osc('sine', 1800, t, t + .06), g = ctx.createGain(); env(g, t, .001, .03, .03); o.connect(g); g.connect(out); },
+    // Sparkle: a high bell run, an octave above the melody so it never collides with it.
+    sparkle(t) { duck(t, .55, .7, .5);
+      [84, 88, 91, 96].forEach((n, k) => [1, 2.01].forEach((m, i) => { const at = t + k * .09, o = osc('sine', f(n) * m, at, at + 1.4), g = ctx.createGain(); env(g, at, .003, (.05 / (i + 1)), 1.2 / (i + 1)); o.connect(g); g.connect(sfxOut); g.connect(sVerb); })); },
+    // Tap: a tiny high tick for navigation, quieter than anything in the song.
+    tap(t) { const o = osc('sine', 2400, t, t + .05), g = ctx.createGain(); env(g, t, .001, .02, .025); o.connect(g); g.connect(sfxOut); },
   };
 }
 
@@ -609,13 +635,15 @@ function FileMusic(src) {
 
 const Music = (() => {
   if (CUSTOM_MUSIC) return FileMusic(CUSTOM_MUSIC);
-  let ctx, master, E, timer, step = 0, nextT = 0, energy = 0, muted = MUTED_START, started = false;
-  const VOL = 0.5;
+  let ctx, master, sfx, E, timer, step = 0, nextT = 0, energy = 0, muted = MUTED_START, started = false;
+  const VOL = 0.5, SFX_VOL = 0.55;
+  // Effects skip the song's compressor (so a hit never squashes the music) and get a light limiter of their own.
+  const sfxChain = c => { const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 8; lim.attack.value = .002; const g = c.createGain(); g.connect(lim); lim.connect(c.destination); return g; };
   const chain = c => { const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; const g = c.createGain(); g.connect(comp); comp.connect(c.destination); return g; };
   function init() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC(); master = chain(ctx); master.gain.value = 0;
-    E = MusicEngine(ctx, master); E.setEnergy(energy, ctx.currentTime);
+    ctx = new AC(); master = chain(ctx); master.gain.value = 0; sfx = sfxChain(ctx); sfx.gain.value = 0;
+    E = MusicEngine(ctx, master, sfx); E.setEnergy(energy, ctx.currentTime);
     return true;
   }
   function tick() { if (!ctx) return; while (nextT < ctx.currentTime + .14) { E.schedule(step, nextT); nextT += E.SPB; step++; } }
@@ -626,7 +654,7 @@ const Music = (() => {
       if (!started) { if (!init()) return; started = true; nextT = ctx.currentTime + .08; timer = setInterval(tick, 25); }
       ctx.resume(); this.applyVol();
     },
-    applyVol() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(muted ? 0 : VOL, t + .4); },
+    applyVol() { if (!ctx) return; const t = ctx.currentTime; [[master, VOL], [sfx, SFX_VOL]].forEach(([g, v]) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(muted ? 0 : v, t + .4); }); },
     toggle() { muted = !muted; if (muted) this.applyVol(); else this.start(); return muted; },
     suspend() { ctx && ctx.suspend(); }, resume() { ctx && started && ctx.resume(); },
     setEnergy(e) { energy = e; if (E) E.setEnergy(e, ctx.currentTime); },
@@ -639,8 +667,8 @@ const Music = (() => {
     tap() { if (ctx && !muted) E.tap(ctx.currentTime); },
     // Renders the song offline, for checking the mix without a speaker. plan: [[second, energy], ...]
     renderPreview(seconds, plan) {
-      const oc = new OfflineAudioContext(2, Math.ceil(seconds * 44100), 44100), g = chain(oc); g.gain.value = VOL;
-      const e = MusicEngine(oc, g); let s = 0;
+      const oc = new OfflineAudioContext(2, Math.ceil(seconds * 44100), 44100), g = chain(oc); g.gain.value = VOL; const fx = sfxChain(oc); fx.gain.value = SFX_VOL;
+      const e = MusicEngine(oc, g, fx); let s = 0;
       for (let t = .05; t < seconds; t += e.SPB, s++) { const p = plan.filter(x => x[0] <= t).at(-1); if (p && e.energy !== p[1]) e.setEnergy(p[1], t); e.schedule(s, t); }
       return oc.startRendering();
     },
@@ -668,7 +696,7 @@ add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
     <div class="body a mt2" style="--d:.45s;max-width:70cqw">Every session, every prompt, and every late night with Claude, wrapped into one story.</div>
     <div class="spacer"></div>
     <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Let's go</button><button class="skip" id="skipBtn" hidden>Skip to my card</button></div>
-    <div class="small a mt2" style="--d:.9s">Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.</div>
+    <div class="small a mt2" style="--d:.9s;max-width:48cqw">${REPO ? `Sound on for the full experience. This is a sample year from a made-up user. <a class="repo" href="${REPO}" target="_blank" rel="noopener">Make your own on GitHub</a>` : 'Sound on for the full experience. Made from your Claude history on this computer. Nothing leaves it.'}</div>
   </div>` });
 
 // 3. First prompt
@@ -1229,7 +1257,7 @@ add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
     <div class="actions"><button id="saveBtn">Save image</button><button class="ghost" id="shareBtn">Share</button><button class="link" id="replayBtn">Replay</button><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.</div>` : ''}
     <div class="presented">Presented by <img src="${LOGO_DARK}" alt="AIS"></div>
-    <div class="unofficial">An unofficial fan project. Not affiliated with Anthropic or Spotify. <button class="how" id="howBtn" aria-haspopup="dialog">How this was counted</button></div>
+    <div class="unofficial">An unofficial fan project. Not affiliated with Anthropic or Spotify. <button class="how" id="howBtn" aria-haspopup="dialog">How this was counted</button>${REPO ? ` <a class="how" href="${REPO}" target="_blank" rel="noopener">Make your own</a>` : ''}</div>
   </div>
   <div class="sheet" id="howSheet" role="dialog" aria-modal="true" aria-labelledby="howT" hidden>
     <div class="sheetin">
@@ -1528,7 +1556,7 @@ const Player = (() => {
   let downAt = null;
   const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) { Music.resume(); holdPlay(true); } return true; } return false; };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, .sheet') || !started) { downAt = null; return; }
+    if (e.target.closest('button, a, .sheet') || !started) { downAt = null; return; }
     downAt = { x: e.clientX, y: e.clientY }; held = false; clearTimeout(holdTimer);
     holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Music.suspend(); holdPlay(false); }, 260);
   });

@@ -71,7 +71,7 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `docs/STYLE.md`: the design system for slides.
 - `test/e2e.mjs`: writes a fake year of transcripts to a temp folder, builds a Wrapped from it, and checks the stats every slide needs. Run `node test/e2e.mjs` after changing the scanner or stats (`--keep` keeps the page to open in a browser).
 - `assets/fonts/`: Bricolage Grotesque and JetBrains Mono (latin and latin-ext WOFF2, SIL OFL 1.1). `wrapped.mjs` inlines them so the page looks right offline; Google Fonts is only the fallback for the unbuilt template.
-- `scripts/build-demo.mjs`: rebuilds `docs/index.html`, the sample-data demo GitHub Pages serves. Run it after changing the template.
+- `scripts/build-demo.mjs`: rebuilds `docs/index.html`, the sample-data demo GitHub Pages serves, with "make your own" links to the repo (from the origin remote, or `--repo <url>`). A personal Wrapped never gets those links. Run it after changing the template.
 - `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 
 ## Estimates

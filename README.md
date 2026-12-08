@@ -6,7 +6,7 @@ Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Sp
 
 **[Watch the demo](https://g0osey99.github.io/claude-wrapped/)**, a full story with sample data from a made-up user. Sound on.
 
-![Claude Wrapped slides: cover, hours, top model, receipts, personality, and the share card](docs/hero.jpg)
+![Claude Wrapped slides: cover, hours, top model, prompting age, personality, and the share card](docs/hero.jpg)
 
 ## What you'll get
 
@@ -16,7 +16,7 @@ About 20 full-screen slides in six chapters, tapped through like a story, with a
 |:---:|:---:|:---:|:---:|
 | <img src="docs/cover.jpg" width="180" alt="Cover slide"> | <img src="docs/first-prompt.jpg" width="180" alt="Your first prompt of the year"> | <img src="docs/days.jpg" width="180" alt="Days active as twelve calendars"> | <img src="docs/hours.jpg" width="180" alt="Hours with Claude"> |
 | Cover | First prompt | Days active | Hours (after a quiz) |
-| <img src="docs/top-model.jpg" width="180" alt="Top model reveal"> | <img src="docs/skills.jpg" width="180" alt="Most-played skills"> | <img src="docs/receipts.jpg" width="180" alt="The receipts"> | <img src="docs/personality.jpg" width="180" alt="Claude personality"> |
+| <img src="docs/top-model.jpg" width="180" alt="Top model reveal"> | <img src="docs/skills.jpg" width="180" alt="Most-played skills"> | <img src="docs/prompter.jpg" width="180" alt="Prompting age and the receipts"> | <img src="docs/personality.jpg" width="180" alt="Claude personality"> |
 | Top model | Top skills | The receipts | Your personality |
 
 Along the way it also covers your year month by month, your model journey, your top projects, Claude's toolbox, your crew of subagents and connectors, what you shipped, your genres, languages, your Claude clock, your biggest day, your Prompter ID (how old your prompts sound), your total tokens and what they would have cost (and could have bought), what those tokens really were, roughly where you rank, and how you compare to last year if you made a Wrapped then.
